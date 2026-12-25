@@ -95,9 +95,9 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-50 truncate">Robotic Arm — Live Engineering Dashboard</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">v2.3</span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">v3.0</span>
           </div>
-          <p class="text-xs text-slate-400 truncate">Variable-Geometry RC Platform • 3D DH Kinematics &amp; Optimization Lab</p>
+          <p class="text-xs text-slate-400 truncate">Multi-Arm 3D DH Kinematics • 4-Bar Parallelogram &amp; Web Serial Controller</p>
         </div>
       </div>
 
@@ -201,21 +201,29 @@
       <button id="exitLabPreviewBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-amber-100 font-semibold border border-amber-400/40 transition">Exit Lab Preview</button>
     </div>
 
-    <!-- TAB 1: 3D SIMULATOR, IK, WORKSPACE & T04 MATRIX -->
+    <!-- TAB 1: 3D SIMULATOR, MULTI-ARM, IK, HARDWARE CONTROL & CALIBRATION -->
     <section id="panel-sim" class="panel-fade space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-8 glass-card rounded-2xl overflow-hidden flex flex-col">
           <div class="px-4 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-950/40">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
-              <h2 class="text-sm font-semibold text-slate-100">3D Robotic Arm &amp; Variable-Geometry Chassis</h2>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)] shrink-0"></span>
+              <h2 id="simCardTitle" class="text-sm font-semibold text-slate-100 truncate">3D Robotic Arm — Kol 3 (Masaüstü 4-Bar)</h2>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
+              <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/90 border border-sky-500/40">
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+                <select id="armProfileSelect" aria-label="Robot Profili" class="bg-transparent text-xs font-semibold text-sky-200 focus:outline-none cursor-pointer pr-1">
+                  <option value="arm3" class="bg-slate-900 text-slate-100" selected>Kol 3 — Ders Projesi (Masaüstü)</option>
+                  <option value="arm2" class="bg-slate-900 text-slate-100">Kol 2 — Bitirme Projesi (Araç Üstü)</option>
+                  <option value="arm1" class="bg-slate-900 text-slate-100">Kol 1 — İlk Prototip (Araç Üstü)</option>
+                </select>
+              </div>
               <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-800 text-cyan-300 border border-slate-700 cursor-pointer select-none transition">
                 <input id="workspaceToggle" type="checkbox" class="accent-cyan-400 rounded cursor-pointer" />
                 <span>3D Workspace</span>
               </label>
-              <button id="toggleChassisBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 transition active:scale-95">
+              <button id="toggleChassisBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 transition active:scale-95">
                 <i data-lucide="move-horizontal" class="w-3.5 h-3.5"></i>
                 <span id="chassisBtnLabel">Chassis: Closed (30 cm)</span>
               </button>
@@ -226,21 +234,25 @@
             </div>
           </div>
 
-          <div class="relative w-full h-[410px] sm:h-[510px] bg-slate-950" id="viewport3d">
-            <div class="absolute top-3 left-3 z-10 bg-slate-950/80 backdrop-blur-md border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-xs pointer-events-none shadow-lg">
-              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">End-Effector (Forward Kinematics)</div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-3.5 gap-y-1 font-mono">
-                <div><span class="text-rose-400">X:</span> <span id="fkX" class="text-slate-100 font-semibold">0</span> mm</div>
-                <div><span class="text-emerald-400">Y:</span> <span id="fkY" class="text-slate-100 font-semibold">0</span> mm</div>
-                <div><span class="text-sky-400">Z:</span> <span id="fkZ" class="text-slate-100 font-semibold">0</span> mm</div>
-                <div><span class="text-amber-400">R:</span> <span id="fkR" class="text-slate-100 font-semibold">0</span> mm</div>
+          <div class="relative w-full h-[430px] sm:h-[520px] bg-slate-950" id="viewport3d">
+            <div class="absolute top-3 left-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-xs pointer-events-none shadow-lg">
+              <div class="flex items-center justify-between gap-3 mb-1">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Alt Çene TCP (Standart DH FK)</span>
+                <span id="fkProfileTag" class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-semibold">4-Bar 1:1</span>
+              </div>
+              <div class="grid grid-cols-3 sm:grid-cols-5 gap-x-3 gap-y-1 font-mono">
+                <div><span class="text-rose-400">X:</span> <span id="fkX" class="text-slate-100 font-semibold">0</span></div>
+                <div><span class="text-emerald-400">Y:</span> <span id="fkY" class="text-slate-100 font-semibold">0</span></div>
+                <div><span class="text-sky-400">Z:</span> <span id="fkZ" class="text-slate-100 font-semibold">0</span></div>
+                <div><span class="text-amber-400">R:</span> <span id="fkR" class="text-slate-100 font-semibold">0</span></div>
+                <div><span class="text-fuchsia-400">φ:</span> <span id="fkPitch" class="text-slate-100 font-semibold">0°</span></div>
               </div>
             </div>
 
             <div id="singularityBanner" class="hidden absolute top-3 right-3 z-10 max-w-xs bg-rose-950/85 backdrop-blur-md border border-rose-500/60 text-rose-200 rounded-xl px-3 py-2 text-xs font-medium shadow-xl pointer-events-none">
               <div class="flex items-center gap-1.5 font-semibold text-rose-300">
                 <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
-                <span>Singularity Warning</span>
+                <span>Tekil Nokta (Singularity) Uyarısı</span>
               </div>
               <div id="singularityBannerReason" class="text-[11px] text-rose-100/90 mt-0.5">Control precision dropping near boundary.</div>
             </div>
@@ -264,7 +276,74 @@
             </div>
 
             <div class="absolute bottom-3 left-3 z-10 text-[11px] text-slate-400 bg-slate-950/75 backdrop-blur px-2.5 py-1 rounded-md border border-slate-800/80 pointer-events-none">
-              Drag: Instant Orbit • Scroll: Zoom
+              Drag: Instant Orbit • Scroll: Zoom • DH (Z-up)
+            </div>
+          </div>
+
+          <!-- Web Serial Hardware Control Strip (Arduino Uno 115200 baud) -->
+          <div class="px-4 py-3 border-t border-slate-800/80 bg-slate-950/70 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                  <i data-lucide="usb" class="w-4 h-4 text-cyan-400"></i>
+                  <span>Arduino Uno (Web Serial)</span>
+                </div>
+                <span id="serialStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700">
+                  <span id="serialStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                  <span id="serialStatusText">Bağlı Değil</span>
+                </span>
+                <button id="serialConnectBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 transition active:scale-95">
+                  <i data-lucide="plug" class="w-3.5 h-3.5"></i>
+                  <span id="serialConnectLabel">Arduino&#39;ya Bağlan</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3 flex-wrap text-xs">
+                <div class="inline-flex items-center gap-1.5 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2 py-1">
+                  <span class="text-[11px] text-slate-400 font-medium">t_f:</span>
+                  <input id="trajDurationInput" type="range" min="500" max="4000" step="100" value="1500" class="w-20" />
+                  <span id="trajDurationLabel" class="font-mono text-[11px] font-semibold text-sky-300 w-9 text-right">1.5s</span>
+                </div>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/80 text-slate-300 cursor-pointer select-none">
+                  <input id="liveSyncToggle" type="checkbox" class="accent-amber-400 rounded cursor-pointer" />
+                  <span class="text-[11px] font-medium">Canlı Takip (Slider Sync)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="hwSendCubicBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition active:scale-95">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  <span>Hedefe Git (Kübik Yörünge)</span>
+                </button>
+                <button id="hwParkBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+                  <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                  <span>Park Et</span>
+                </button>
+                <button id="hwStatusBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition active:scale-95">
+                  <span>STATUS</span>
+                </button>
+                <button id="hwStopBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-md shadow-rose-900/40 transition active:scale-95">
+                  <i data-lucide="octagon-alert" class="w-3.5 h-3.5"></i>
+                  <span>ACİL DURDUR (STOP)</span>
+                </button>
+              </div>
+
+              <button id="toggleSerialLogBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">
+                <i data-lucide="terminal" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>Seri Konsol</span>
+              </button>
+            </div>
+
+            <div id="serialLogPanel" class="hidden rounded-xl bg-slate-950 border border-slate-800 p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-400 font-mono">115200 baud • TX/RX Log</span>
+                <button id="clearSerialLogBtn" type="button" class="text-slate-400 hover:text-slate-200 font-medium">Temizle</button>
+              </div>
+              <div id="serialLogOutput" class="h-28 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-0.5 leading-relaxed">
+                <div class="text-slate-500">[INFO] Web Serial hazır. Chrome/Edge üzerinden Arduino&#39;ya bağlanabilirsiniz.</div>
+              </div>
             </div>
           </div>
         </div>
@@ -279,19 +358,33 @@
 
             <div id="jointSliders" class="space-y-3"></div>
 
+            <!-- Independent Upper Jaw Quick Controls -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="gripperOpenBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 transition active:scale-95">
+                Üst Çene: Açık
+              </button>
+              <button id="gripperCloseBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+                Üst Çene: Kapalı
+              </button>
+            </div>
+
             <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
               <div class="flex items-center justify-between text-xs">
-                <span class="text-slate-400 font-medium">Quick Poses</span>
-                <span id="poseStatusText" class="text-[11px] text-sky-400 font-medium">Default</span>
+                <span class="text-slate-400 font-medium">Hazır Pozisyonlar</span>
+                <span id="poseStatusText" class="text-[11px] text-sky-400 font-medium">Nötr / Dik</span>
               </div>
-              <div class="grid grid-cols-3 gap-2">
-                <button id="poseDefaultBtn" data-pose="default" type="button" class="pose-btn px-2 py-2 rounded-lg text-xs font-medium border transition">Default</button>
-                <button id="poseHorizontalBtn" data-pose="horizontal" type="button" class="pose-btn px-2 py-2 rounded-lg text-xs font-medium border transition">Full Horizontal</button>
-                <button id="poseFoldedBtn" data-pose="folded" type="button" class="pose-btn px-2 py-2 rounded-lg text-xs font-medium border transition">Folded</button>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="poseDefaultBtn" data-pose="default" type="button" class="pose-btn px-2 py-2 rounded-lg text-xs font-medium border transition">Nötr / Dik</button>
+                <button id="poseHorizontalBtn" data-pose="horizontal" type="button" class="pose-btn px-2 py-2 rounded-lg text-xs font-medium border transition">Tam Açık</button>
+                <button id="poseFoldedBtn" data-pose="folded" type="button" class="pose-btn px-2 py-2 rounded-lg text-xs font-medium border transition">Park / Katlı</button>
+                <button id="poseAssembly90Btn" data-pose="assembly90" type="button" class="pose-btn px-2 py-2 rounded-lg text-xs font-medium border transition">Montaj Sıfır 90°</button>
               </div>
-              <div id="massSummaryBox" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-2.5 text-xs flex items-center justify-between">
-                <span class="text-slate-400">Total Arm + Motor Mass</span>
-                <span id="totalArmMass" class="font-mono font-semibold text-sky-300">445 g</span>
+              <div id="massSummaryBox" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-2.5 text-xs space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">Total Arm + Motor Mass</span>
+                  <span id="totalArmMass" class="font-mono font-semibold text-sky-300">445 g</span>
+                </div>
+                <div id="profileActuatorsText" class="text-[11px] text-slate-400 truncate">4× MG995 + 1× MG90S</div>
               </div>
             </div>
           </div>
@@ -300,128 +393,240 @@
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
                 <i data-lucide="crosshair" class="w-4 h-4 text-fuchsia-400"></i>
-                <h2 class="text-sm font-semibold text-slate-100">Inverse Kinematics (IK) Target</h2>
+                <h2 class="text-sm font-semibold text-slate-100">Analitik Ters Kinematik (IK)</h2>
               </div>
-              <button id="ikFillCurrentBtn" type="button" class="text-[11px] text-sky-400 hover:text-sky-300 font-medium">Use Current</button>
+              <button id="ikFillCurrentBtn" type="button" class="text-[11px] text-sky-400 hover:text-sky-300 font-medium">Mevcut Konum</button>
             </div>
 
             <div class="grid grid-cols-4 gap-2">
               <div>
                 <label for="ikXInput" class="block text-[10px] text-rose-400 font-semibold mb-1">X (mm)</label>
-                <input id="ikXInput" type="number" step="5" value="220" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+                <input id="ikXInput" type="number" step="5" value="200" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
               </div>
               <div>
                 <label for="ikYInput" class="block text-[10px] text-emerald-400 font-semibold mb-1">Y (mm)</label>
-                <input id="ikYInput" type="number" step="5" value="80" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+                <input id="ikYInput" type="number" step="5" value="0" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
               </div>
               <div>
                 <label for="ikZInput" class="block text-[10px] text-sky-400 font-semibold mb-1">Z (mm)</label>
-                <input id="ikZInput" type="number" step="5" value="250" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+                <input id="ikZInput" type="number" step="5" value="140" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
               </div>
               <div>
-                <label for="ikPitchInput" class="block text-[10px] text-amber-400 font-semibold mb-1">Pitch (°)</label>
-                <input id="ikPitchInput" type="number" min="-90" max="90" step="5" value="0" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+                <label for="ikPitchInput" class="block text-[10px] text-amber-400 font-semibold mb-1">φ Pitch (°)</label>
+                <input id="ikPitchInput" type="number" min="-180" max="180" step="5" value="0" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
-              <span class="text-slate-500">Presets:</span>
-              <button type="button" data-ik-preset="220,80,250,0" class="ik-preset-btn px-2 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition">Side Pick</button>
-              <button type="button" data-ik-preset="260,0,210,-15" class="ik-preset-btn px-2 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition">Front Low</button>
-              <button type="button" data-ik-preset="420,0,300,0" class="ik-preset-btn px-2 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition">Out-of-Reach</button>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <button id="ikCfgUpBtn" type="button" class="px-2 py-1.5 rounded-lg font-semibold border bg-sky-500/20 text-sky-200 border-sky-400/50 transition">Dirsek Yukarı (Up)</button>
+              <button id="ikCfgDownBtn" type="button" class="px-2 py-1.5 rounded-lg font-medium border bg-slate-900 text-slate-400 border-slate-700 hover:text-slate-200 transition">Dirsek Aşağı (Down)</button>
             </div>
+
+            <div id="ikPresetsContainer" class="flex items-center gap-1.5 flex-wrap text-[11px]"></div>
 
             <button id="ikSolveBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-fuchsia-500 to-purple-500 hover:from-fuchsia-400 hover:to-purple-400 text-slate-950 shadow-md shadow-fuchsia-500/20 transition active:scale-[0.98]">
               <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
-              <span>Calculate &amp; Go</span>
+              <span>Hesapla &amp; Kübik Git</span>
             </button>
 
-            <div id="ikResultBox" class="rounded-xl p-2.5 text-xs border bg-slate-950/80 border-slate-800 text-slate-400 font-mono">
-              Enter target (X, Y, Z) in mm and click Calculate &amp; Go.
+            <div id="ikResultBox" class="rounded-xl p-2.5 text-xs border bg-slate-950/80 border-slate-800 text-slate-400 font-mono leading-relaxed">
+              Hedef (X, Y, Z) ve alt çene açısı φ girip Hesapla &amp; Kübik Git&#39;e basın. (Üst çene açısı korunur.)
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Live T04 Matrix & Singularity Monitor -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h3 class="text-sm font-semibold text-slate-100">Live Homogeneous Transformation Matrix (T₀⁴)</h3>
-              <p class="text-xs text-slate-400">Real-time 3×3 orientation (sky) and 3×1 position vector in mm (emerald)</p>
-            </div>
-            <div class="flex items-center gap-2 text-[10px] font-mono">
-              <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20">R₃ₓ₃</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">P (mm)</span>
-            </div>
-          </div>
-          <div class="bg-slate-950/85 border border-slate-800/90 rounded-xl p-3 overflow-x-auto">
-            <div class="matrix-bracket">
-              <div class="grid grid-cols-4 gap-2 text-center font-mono text-xs sm:text-sm min-w-[300px]" id="matrixT04Grid"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-semibold text-slate-100">Singularity &amp; Jacobian Monitor</h3>
-              <p class="text-xs text-slate-400">Live dexterity index from elbow angle (θ₃) and base axis margin (R)</p>
-            </div>
-            <span id="singularityBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">NORMAL</span>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-400">Manipulability Index</span>
-              <span id="manipulabilityVal" class="font-mono font-semibold text-emerald-300">70.7%</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
-              <div id="manipulabilityBar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 71%"></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-            <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-2.5">
-              <div class="text-[10px] text-slate-400 uppercase">Elbow |sin(θ₃)|</div>
-              <div id="elbowDexVal" class="text-slate-100 font-semibold mt-0.5">0.707</div>
-            </div>
-            <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-2.5">
-              <div class="text-[10px] text-slate-400 uppercase">Base Axis Margin (R)</div>
-              <div id="baseAxisVal" class="text-slate-100 font-semibold mt-0.5">305 mm</div>
-            </div>
-          </div>
-
-          <div id="singularityMessage" class="rounded-xl p-2.5 text-xs border bg-emerald-500/10 border-emerald-500/30 text-emerald-200">
-            Well-conditioned pose. Joint velocities map cleanly to end-effector motion.
-          </div>
-        </div>
-      </div>
-
-      <!-- Official DH Parameters Table -->
+      <!-- Collapsible Drawer 1: Live Calibration & Parameters (localStorage) -->
       <div class="glass-card rounded-2xl overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-800/80 flex items-center justify-between bg-slate-950/40">
-          <h3 class="text-sm font-semibold text-slate-100">Denavit-Hartenberg (DH) Parameter Table</h3>
-          <span class="text-xs text-slate-400">Source: <code class="text-sky-400">Kinematik_DH</code></span>
+        <button id="calDrawerToggle" type="button" class="w-full px-4 py-3 bg-slate-950/50 hover:bg-slate-900/70 flex items-center justify-between gap-2 text-left transition">
+          <div class="flex items-center gap-2">
+            <i data-lucide="wrench" class="w-4 h-4 text-amber-400"></i>
+            <span class="text-sm font-semibold text-slate-100">Kalibrasyon &amp; Parametreler</span>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">• DH uzunlukları, motor yön/offset/limitleri, tek eksen testi (localStorage)</span>
+          </div>
+          <i id="calDrawerChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+        </button>
+
+        <div id="calDrawerBody" class="hidden border-t border-slate-800/80 p-4 space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- DH Geometry & 4-Bar Guard -->
+            <div class="lg:col-span-5 bg-slate-950/70 border border-slate-800/90 rounded-xl p-3.5 space-y-3">
+              <div class="text-xs font-semibold text-sky-300 uppercase tracking-wider">Geometri &amp; 4-Bar Güvenlik</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div>
+                  <label for="calD1" class="block text-[10px] text-slate-400 mb-1">d₁ (mm)</label>
+                  <input id="calD1" type="number" step="0.1" class="cal-geom-input w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-100" />
+                </div>
+                <div>
+                  <label for="calA2" class="block text-[10px] text-slate-400 mb-1">a₂ / L₁ (mm)</label>
+                  <input id="calA2" type="number" step="0.1" class="cal-geom-input w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-100" />
+                </div>
+                <div>
+                  <label for="calA3" class="block text-[10px] text-slate-400 mb-1">a₃ / L₂ (mm)</label>
+                  <input id="calA3" type="number" step="0.1" class="cal-geom-input w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-100" />
+                </div>
+                <div>
+                  <label for="calA4" class="block text-[10px] text-slate-400 mb-1">a₄ (mm)</label>
+                  <input id="calA4" type="number" step="0.01" class="cal-geom-input w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-100" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-1 border-t border-slate-800/70">
+                <div>
+                  <label for="calTh3Min" class="block text-[10px] text-slate-400 mb-1">θ₃ Min (°)</label>
+                  <input id="calTh3Min" type="number" step="1" class="cal-geom-input w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-100" />
+                </div>
+                <div>
+                  <label for="calTh3Max" class="block text-[10px] text-slate-400 mb-1">θ₃ Max (°)</label>
+                  <input id="calTh3Max" type="number" step="1" class="cal-geom-input w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-100" />
+                </div>
+                <div>
+                  <label for="calGripOpen" class="block text-[10px] text-slate-400 mb-1">Çene Açık (°)</label>
+                  <input id="calGripOpen" type="number" min="0" max="180" step="1" class="cal-geom-input w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-100" />
+                </div>
+                <div>
+                  <label for="calGripClose" class="block text-[10px] text-slate-400 mb-1">Çene Kapalı (°)</label>
+                  <input id="calGripClose" type="number" min="0" max="180" step="1" class="cal-geom-input w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-100" />
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/70">
+                <button id="calAssembly90Btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 transition">Montaj Sıfır Konumu (90°)</button>
+                <button id="calResetBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Varsayılana Sıfırla</button>
+                <button id="calCopyJsonBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 transition">Sheets İçin Kopyala (JSON)</button>
+                <button id="calCopyCsvBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">Sheets İçin Kopyala (CSV)</button>
+              </div>
+            </div>
+
+            <!-- Motor Mapping Table -->
+            <div class="lg:col-span-7 bg-slate-950/70 border border-slate-800/90 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-sky-300 uppercase tracking-wider">Motor Uzayı Eşlemesi (Mᵢ = sᵢ·qᵢ + offsetᵢ)</span>
+                <span id="calMotorFormulaBadge" class="text-[11px] font-mono text-amber-300">M₃ = s₃·(θ₂ + θ₃) + offset₃</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="text-[10px] uppercase text-slate-400 border-b border-slate-800">
+                    <tr>
+                      <th class="py-1.5 pr-2">Kanal</th>
+                      <th class="py-1.5 px-1.5">Yön (sᵢ)</th>
+                      <th class="py-1.5 px-1.5">Offset (°)</th>
+                      <th class="py-1.5 px-1.5">Min (°)</th>
+                      <th class="py-1.5 px-1.5">Max (°)</th>
+                      <th class="py-1.5 pl-2 text-right">Anlık Mᵢ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="calMotorTableBody" class="divide-y divide-slate-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Single-Axis Direct Hardware Test -->
+          <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-cyan-300 uppercase tracking-wider">Tek Eksen Testi (Doğrudan Servo Sürüşü → S,kanal,açı)</span>
+              <span class="text-[11px] text-slate-400">Bağlıysa Arduino&#39;ya anında tek kanal komutu gönderir</span>
+            </div>
+            <div id="singleAxisTestGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase">
-              <tr>
-                <th class="px-4 py-2.5">#</th>
-                <th class="px-4 py-2.5">Joint</th>
-                <th class="px-4 py-2.5">Type</th>
-                <th class="px-4 py-2.5 text-right">a (mm)</th>
-                <th class="px-4 py-2.5 text-right">α (°)</th>
-                <th class="px-4 py-2.5 text-right">d (mm)</th>
-                <th class="px-4 py-2.5 text-right">θ Min / Max (°)</th>
-                <th class="px-4 py-2.5 text-right">Live θ (°)</th>
-                <th class="px-4 py-2.5 text-right">Link / Motor (g)</th>
-              </tr>
-            </thead>
-            <tbody id="dhTableBody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
-          </table>
+      </div>
+
+      <!-- Collapsible Drawer 2: Kinematics & Matrix Detail (DH / T04 / Singularity / Joint vs Motor) -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <button id="kinDrawerToggle" type="button" class="w-full px-4 py-3 bg-slate-950/50 hover:bg-slate-900/70 flex items-center justify-between gap-2 text-left transition">
+          <div class="flex items-center gap-2">
+            <i data-lucide="sigma" class="w-4 h-4 text-sky-400"></i>
+            <span class="text-sm font-semibold text-slate-100">Kinematik &amp; Matris Detayı (DH / T₀⁴)</span>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">• Canlı 4×4 T₀⁴ matrisi, θ₁..θ₄ vs M₁..M₄ açıları, Jacobian tekillik &amp; DH tablosu</span>
+          </div>
+          <i id="kinDrawerChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform rotate-180"></i>
+        </button>
+
+        <div id="kinDrawerBody" class="border-t border-slate-800/80 p-4 sm:p-5 space-y-5">
+          <!-- Live Joint vs Motor Angles Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="jointVsMotorGrid"></div>
+
+          <!-- Live T04 Matrix & Singularity Monitor -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-slate-950/50 border border-slate-800/80 rounded-2xl p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-100">Live Homogeneous Transformation Matrix (T₀⁴ = A₁·A₂·A₃·A₄)</h3>
+                  <p class="text-xs text-slate-400">Real-time 3×3 orientation (sky) and 3×1 position vector in mm (emerald)</p>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] font-mono">
+                  <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20">R₃ₓ₃</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">P (mm)</span>
+                </div>
+              </div>
+              <div class="bg-slate-950/85 border border-slate-800/90 rounded-xl p-3 overflow-x-auto">
+                <div class="matrix-bracket">
+                  <div class="grid grid-cols-4 gap-2 text-center font-mono text-xs sm:text-sm min-w-[300px]" id="matrixT04Grid"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-slate-950/50 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-100">Singularity &amp; Jacobian Monitor</h3>
+                  <p class="text-xs text-slate-400">Live dexterity index from elbow angle (|sin θ₃| &lt; 0.05) and base axis margin (R)</p>
+                </div>
+                <span id="singularityBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold border bg-emerald-500/15 text-emerald-300 border-emerald-500/30">NORMAL</span>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400">Manipulability Index</span>
+                  <span id="manipulabilityVal" class="font-mono font-semibold text-emerald-300">70.7%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div id="manipulabilityBar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 71%"></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-2.5">
+                  <div class="text-[10px] text-slate-400 uppercase">Elbow |sin(θ₃)|</div>
+                  <div id="elbowDexVal" class="text-slate-100 font-semibold mt-0.5">0.707</div>
+                </div>
+                <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-2.5">
+                  <div class="text-[10px] text-slate-400 uppercase">Base Axis Margin (R)</div>
+                  <div id="baseAxisVal" class="text-slate-100 font-semibold mt-0.5">200 mm</div>
+                </div>
+              </div>
+
+              <div id="singularityMessage" class="rounded-xl p-2.5 text-xs border bg-emerald-500/10 border-emerald-500/30 text-emerald-200">
+                Well-conditioned pose. Joint velocities map cleanly to end-effector motion.
+              </div>
+            </div>
+          </div>
+
+          <!-- Official DH Parameters Table -->
+          <div class="bg-slate-950/50 border border-slate-800/80 rounded-2xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-800/80 flex items-center justify-between bg-slate-950/40">
+              <h3 class="text-sm font-semibold text-slate-100">Standart Denavit-Hartenberg (DH) Tablosu</h3>
+              <span id="dhSourceLabel" class="text-xs text-slate-400">Profil: <code class="text-sky-400">Kol 3 (Masaüstü)</code></span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase">
+                  <tr>
+                    <th class="px-4 py-2.5">#</th>
+                    <th class="px-4 py-2.5">Joint</th>
+                    <th class="px-4 py-2.5">Type</th>
+                    <th class="px-4 py-2.5 text-right">aᵢ (mm)</th>
+                    <th class="px-4 py-2.5 text-right">αᵢ (°)</th>
+                    <th class="px-4 py-2.5 text-right">dᵢ (mm)</th>
+                    <th class="px-4 py-2.5 text-right">θ Min / Max (°)</th>
+                    <th class="px-4 py-2.5 text-right">Live θᵢ (°)</th>
+                    <th class="px-4 py-2.5 text-right">Motor Mᵢ (°)</th>
+                  </tr>
+                </thead>
+                <tbody id="dhTableBody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -801,6 +1006,27 @@
   </div>
 
   <!-- Toast Notification -->
+  <!-- Montaj Sıfır 90° Onay Modalı -->
+  <div id="zeroConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-4 border border-amber-500/40">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-100">Montaj Sıfır Konumu (90°) Onayı</h3>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Tüm 5 servo kanalı (M₁–M₅) <strong class="text-amber-300">90.0°</strong> merkez noktasına kilitlenecek. Arduino bağlıysa <code class="text-sky-300">ZERO</code> komutu gönderilir. Yekeleri vidalamadan önce kolun serbest hareket edebildiğinden emin misiniz?
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button id="cancelZeroModalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Vazgeç</button>
+        <button id="confirmZeroModalBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">Evet, 90° Merkezle</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/95 backdrop-blur border border-slate-700 text-xs font-medium text-slate-100 shadow-2xl">
     <span id="toastText"></span>
   </div>
@@ -858,11 +1084,171 @@
       motor_katalogu: JSON.parse(JSON.stringify(DEFAULT_MOTOR_CATALOG))
     };
 
+    // ========================
+    // MULTI-ARM PROFILES (KOL 3 DEFAULT / KOL 2 / KOL 1)
+    // ========================
+    const DEFAULT_ARM_PROFILES = {
+      arm3: {
+        id: 'arm3',
+        name: 'Kol 3 — Ders Projesi (Masaüstü)',
+        shortName: 'Kol 3 (Masaüstü)',
+        cardTitle: '3D Robotic Arm — Kol 3 (Ders Projesi • Masaüstü 4-Bar)',
+        hasChassis: false,
+        kinematicType: '4bar',
+        actuators: '4× MG995 (Taban, Omuz, 4-Bar Dirsek, Bilek) + 1× MG90S (Üst Çene)',
+        payloadG: 200,
+        supplyV: 5.0,
+        crankMm: 30,
+        camRadius: 5.2,
+        camTargetY: 1.5,
+        dh: { d1: 122.6, a2: 100.0, a3: 80.0, a4: 96.51 },
+        th3Guard: { min: -145, max: 10 },
+        limits: {
+          1: [-90, 90],
+          2: [0, 150],
+          3: [-145, 10],
+          4: [-90, 90],
+          5: [0, 90]
+        },
+        masses: {
+          1: [45, 55],
+          2: [70, 55],
+          3: [55, 55],
+          4: [40, 55],
+          5: [15, 12]
+        },
+        motors: {
+          1: { name: 'M1 Taban (MG995)',        s: 1, offset: 90, min: 0,  max: 180 },
+          2: { name: 'M2 Omuz (MG995)',         s: 1, offset: 0,  min: 0,  max: 180 },
+          3: { name: 'M3 4-Bar Dirsek (MG995)', s: 1, offset: 90, min: 0,  max: 180 },
+          4: { name: 'M4 Bilek (MG995)',        s: 1, offset: 90, min: 0,  max: 180 }
+        },
+        gripper: { openDeg: 65, closeDeg: 15, defaultDeg: 35 },
+        defaultDurationMs: 1500,
+        poses: {
+          default:    { 1: 0, 2: 75,  3: -65,  4: -10, 5: 35 },
+          horizontal: { 1: 0, 2: 12,  3: -12,  4: 0,   5: 65 },
+          folded:     { 1: 0, 2: 120, 3: -120, 4: -45, 5: 15 },
+          assembly90: { 1: 0, 2: 90,  3: -90,  4: 0,   5: 90 }
+        },
+        ikPresets: [
+          { label: 'Ön Alım',     x: 200, y: 0,  z: 140, p: 0,   danger: false },
+          { label: 'Yan Kavrama', x: 150, y: 90, z: 175, p: -15, danger: false },
+          { label: 'Dikey Aşağı', x: 140, y: 0,  z: 90,  p: -90, danger: false },
+          { label: 'Sınır Dışı',  x: 340, y: 0,  z: 220, p: 0,   danger: true  }
+        ]
+      },
+      arm2: {
+        id: 'arm2',
+        name: 'Kol 2 — Bitirme Projesi (Araç Üstü)',
+        shortName: 'Kol 2 (Araç Üstü)',
+        cardTitle: '3D Robotic Arm — Kol 2 (Bitirme Projesi • NEMA 17 + 4-Bar)',
+        hasChassis: true,
+        kinematicType: '4bar',
+        actuators: '2× NEMA 17 + ORA-3 (80:1), 2× DS3240 Pro, 1× MG90S',
+        payloadG: 1000,
+        supplyV: 12.0,
+        crankMm: 55,
+        camRadius: 9.2,
+        camTargetY: 2.6,
+        dh: { d1: 160.0, a2: 260.0, a3: 220.0, a4: 76.5 },
+        th3Guard: { min: -145, max: 10 },
+        limits: {
+          1: [-90, 90],
+          2: [0, 150],
+          3: [-145, 10],
+          4: [-90, 90],
+          5: [0, 90]
+        },
+        masses: {
+          1: [180, 350],
+          2: [240, 350],
+          3: [190, 65],
+          4: [85, 65],
+          5: [30, 15]
+        },
+        motors: {
+          1: { name: 'M1 Taban (NEMA 17 + ORA-3)',    s: 1, offset: 90, min: 0, max: 180 },
+          2: { name: 'M2 Omuz (NEMA 17 + ORA-3)',     s: 1, offset: 0,  min: 0, max: 180 },
+          3: { name: 'M3 4-Bar Dirsek (DS3240 Pro)',  s: 1, offset: 90, min: 0, max: 180 },
+          4: { name: 'M4 Bilek (DS3240 Pro)',         s: 1, offset: 90, min: 0, max: 180 }
+        },
+        gripper: { openDeg: 65, closeDeg: 15, defaultDeg: 30 },
+        defaultDurationMs: 1800,
+        poses: {
+          default:    { 1: 0, 2: 65,  3: -60,  4: -5,  5: 30 },
+          horizontal: { 1: 0, 2: 12,  3: -12,  4: 0,   5: 65 },
+          folded:     { 1: 0, 2: 125, 3: -125, 4: -45, 5: 15 },
+          assembly90: { 1: 0, 2: 90,  3: -90,  4: 0,   5: 90 }
+        },
+        ikPresets: [
+          { label: 'Ön Uzanım',  x: 380, y: 0,   z: 260, p: 0,   danger: false },
+          { label: 'Yan Alım',   x: 280, y: 150, z: 220, p: -20, danger: false },
+          { label: 'Dikey Alım', x: 300, y: 0,   z: 140, p: -90, danger: false },
+          { label: 'Sınır Dışı', x: 650, y: 0,   z: 400, p: 0,   danger: true  }
+        ]
+      },
+      arm1: {
+        id: 'arm1',
+        name: 'Kol 1 — İlk Prototip (Araç Üstü)',
+        shortName: 'Kol 1 (Prototip)',
+        cardTitle: '3D Robotic Arm — Kol 1 (İlk Prototip • Google Sheets Seri Kol)',
+        hasChassis: true,
+        kinematicType: 'serial',
+        actuators: '2× DS3240 Pro + 2× MG996R + 1× MG90S',
+        payloadG: 500,
+        supplyV: 6.0,
+        crankMm: 0,
+        camRadius: 6.8,
+        camTargetY: 1.8,
+        dh: { d1: 60.0, a2: 120.0, a3: 100.0, a4: 60.0 },
+        th3Guard: { min: -135, max: 135 },
+        limits: {
+          1: [-90, 90],
+          2: [0, 180],
+          3: [-135, 135],
+          4: [-90, 90],
+          5: [0, 90]
+        },
+        masses: {
+          1: [40, 55],
+          2: [90, 65],
+          3: [75, 65],
+          4: [45, 55],
+          5: [0, 15]
+        },
+        motors: {
+          1: { name: 'M1 Taban (MG996R)',       s: 1, offset: 90, min: 0, max: 180 },
+          2: { name: 'M2 Omuz (DS3240 Pro)',    s: 1, offset: 0,  min: 0, max: 180 },
+          3: { name: 'M3 Dirsek (DS3240 Pro)',  s: 1, offset: 90, min: 0, max: 180 },
+          4: { name: 'M4 Bilek (MG996R)',       s: 1, offset: 90, min: 0, max: 180 }
+        },
+        gripper: { openDeg: 65, closeDeg: 10, defaultDeg: 30 },
+        defaultDurationMs: 1500,
+        poses: {
+          default:    { 1: 0, 2: 45,  3: -45,  4: 0,   5: 30 },
+          horizontal: { 1: 0, 2: 10,  3: -10,  4: 0,   5: 60 },
+          folded:     { 1: 0, 2: 125, 3: -125, 4: -60, 5: 10 },
+          assembly90: { 1: 0, 2: 90,  3: 0,    4: 0,   5: 90 }
+        },
+        ikPresets: [
+          { label: 'Yan Alım',   x: 200, y: 70, z: 120, p: 0,   danger: false },
+          { label: 'Ön Alçak',   x: 220, y: 0,  z: 80,  p: -15, danger: false },
+          { label: 'Sınır Dışı', x: 420, y: 0,  z: 300, p: 0,   danger: true  }
+        ]
+      }
+    };
+
     const state = {
       apiUrl: DEFAULT_API_URL,
       isLive: false,
       data: JSON.parse(JSON.stringify(FALLBACK_DATA)),
       activeTab: 'sim',
+      activeProfile: 'arm3',
+      calibrations: {}, // per-profile overrides persisted in localStorage
+      ikConfig: 'up',   // 'up' (Elbow-Up) | 'down' (Elbow-Down)
+      trajDurationMs: 1500,
+      liveSync: false,
       activePose: 'default',
       jointAngles: {},
       chassisExpanded: false,
@@ -871,12 +1257,19 @@
       isAnimating: false,
       animPhase: 0,
       ikAnim: null,
-      lastFk: { x: 0, y: 0, z: 0, r: 0 },
+      lastFk: { x: 0, y: 0, z: 0, r: 0, pitch: 0 },
       bomCategory: 'All',
       bomSearch: '',
       expandedMathIds: new Set(),
-      labPreview: null, // { L1, L2, L3, label } when user clicks Preview in 3D from Optimization Lab
-      // Isolated Optimization Lab state
+      labPreview: null,
+      serial: {
+        port: null,
+        reader: null,
+        writer: null,
+        connected: false,
+        rxBuffer: '',
+        lastLiveSendMs: 0
+      },
       opt: {
         payloadG: 500,
         minReachCm: 30,
@@ -884,7 +1277,7 @@
         densityGPerCm: 5.5,
         sf: 1.67,
         dof: 4,
-        mount: 'joint', // 'joint' | 'base'
+        mount: 'joint',
         L1: 120,
         L2: 100,
         L3: 60,
@@ -992,20 +1385,148 @@
       }
     }
 
-    // Active DH for 3D Simulator: Official Sheets unless user explicitly triggered Lab Preview
+    // ========================
+    // PROFILE, CALIBRATION (localStorage) & MOTOR MAPPING
+    // ========================
+    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3';
+
+    function loadCalibrations() {
+      try {
+        const raw = localStorage.getItem(CAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') state.calibrations = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveCalibrations() {
+      try { localStorage.setItem(CAL_STORAGE_KEY, JSON.stringify(state.calibrations)); } catch (e) {}
+    }
+
+    function getProfileConfig(profileId = state.activeProfile) {
+      const base = JSON.parse(JSON.stringify(DEFAULT_ARM_PROFILES[profileId] || DEFAULT_ARM_PROFILES.arm3));
+      // For Kol 1, sync default DH lengths from Google Sheets when no local override is set
+      if (profileId === 'arm1' && Array.isArray(state.data.kinematik_dh) && state.data.kinematik_dh.length >= 4) {
+        const sdh = state.data.kinematik_dh;
+        base.dh.d1 = parseNum(sdh[0].d_mm, base.dh.d1);
+        base.dh.a2 = parseNum(sdh[1].a_mm, base.dh.a2);
+        base.dh.a3 = parseNum(sdh[2].a_mm, base.dh.a3);
+        base.dh.a4 = parseNum(sdh[3].a_mm, base.dh.a4) + (sdh[4] ? parseNum(sdh[4].a_mm, 0) : 0);
+      }
+      const ov = state.calibrations[profileId];
+      if (ov) {
+        if (ov.dh) Object.assign(base.dh, ov.dh);
+        if (ov.th3Guard) {
+          Object.assign(base.th3Guard, ov.th3Guard);
+          base.limits[3] = [base.th3Guard.min, base.th3Guard.max];
+        }
+        if (ov.gripper) Object.assign(base.gripper, ov.gripper);
+        if (ov.defaultDurationMs) base.defaultDurationMs = ov.defaultDurationMs;
+        if (ov.motors) {
+          [1, 2, 3, 4].forEach(k => {
+            if (ov.motors[k]) Object.assign(base.motors[k], ov.motors[k]);
+          });
+        }
+      }
+      return base;
+    }
+
+    function ensureProfileOverride(profileId = state.activeProfile) {
+      if (!state.calibrations[profileId]) {
+        const cfg = getProfileConfig(profileId);
+        state.calibrations[profileId] = {
+          dh: { ...cfg.dh },
+          th3Guard: { ...cfg.th3Guard },
+          gripper: { ...cfg.gripper },
+          defaultDurationMs: cfg.defaultDurationMs,
+          motors: JSON.parse(JSON.stringify(cfg.motors))
+        };
+      }
+      return state.calibrations[profileId];
+    }
+
+    // Active DH array for 3D Simulator, FK/IK and DH table
     function getActiveDH() {
-      const baseDh = state.data.kinematik_dh || [];
-      if (!state.labPreview) return baseDh;
-      const pv = state.labPreview;
-      return baseDh.map(j => {
-        const id = Number(j.eklem_no);
-        const copy = { ...j };
-        if (id === 2) copy.a_mm = pv.L1;
-        else if (id === 3) copy.a_mm = pv.L2;
-        else if (id === 4) copy.a_mm = Math.round(pv.L3 * (60 / 110));
-        else if (id === 5) copy.a_mm = Math.round(pv.L3 * (50 / 110));
-        return copy;
+      const cfg = getProfileConfig();
+      let d1 = cfg.dh.d1, a2 = cfg.dh.a2, a3 = cfg.dh.a3, a4 = cfg.dh.a4;
+      if (state.labPreview) {
+        a2 = state.labPreview.L1;
+        a3 = state.labPreview.L2;
+        a4 = state.labPreview.L3;
+      }
+      return [
+        { eklem_no: 1, eklem_adi: 'Base (Taban)', tip: 'Revolute', a_mm: 0, alpha_deg: 90, d_mm: d1, theta_min_deg: cfg.limits[1][0], theta_max_deg: cfg.limits[1][1], theta_varsayilan_deg: cfg.poses.default[1], uzuv_kutle_g: cfg.masses[1][0], motor_kutle_g: cfg.masses[1][1] },
+        { eklem_no: 2, eklem_adi: 'Shoulder (Omuz)', tip: 'Revolute', a_mm: a2, alpha_deg: 0, d_mm: 0, theta_min_deg: cfg.limits[2][0], theta_max_deg: cfg.limits[2][1], theta_varsayilan_deg: cfg.poses.default[2], uzuv_kutle_g: cfg.masses[2][0], motor_kutle_g: cfg.masses[2][1] },
+        { eklem_no: 3, eklem_adi: cfg.kinematicType === '4bar' ? 'Elbow (4-Bar 1:1)' : 'Elbow (Dirsek)', tip: 'Revolute', a_mm: a3, alpha_deg: 0, d_mm: 0, theta_min_deg: cfg.th3Guard.min, theta_max_deg: cfg.th3Guard.max, theta_varsayilan_deg: cfg.poses.default[3], uzuv_kutle_g: cfg.masses[3][0], motor_kutle_g: cfg.masses[3][1] },
+        { eklem_no: 4, eklem_adi: 'Wrist → Alt Çene TCP', tip: 'Revolute', a_mm: a4, alpha_deg: 0, d_mm: 0, theta_min_deg: cfg.limits[4][0], theta_max_deg: cfg.limits[4][1], theta_varsayilan_deg: cfg.poses.default[4], uzuv_kutle_g: cfg.masses[4][0], motor_kutle_g: cfg.masses[4][1] },
+        { eklem_no: 5, eklem_adi: 'Üst Çene (MG90S)', tip: 'End-Effector', a_mm: 0, alpha_deg: 0, d_mm: 0, theta_min_deg: 0, theta_max_deg: 90, theta_varsayilan_deg: cfg.gripper.defaultDeg, uzuv_kutle_g: cfg.masses[5][0], motor_kutle_g: cfg.masses[5][1] }
+      ];
+    }
+
+    // Two-Stage Joint Space -> Motor Space Transformation
+    function jointToMotorAngles(anglesObj, profileId = state.activeProfile) {
+      const cfg = getProfileConfig(profileId);
+      const t1 = parseNum(anglesObj[1], 0);
+      const t2 = parseNum(anglesObj[2], 0);
+      const t3 = parseNum(anglesObj[3], 0);
+      const t4 = parseNum(anglesObj[4], 0);
+      const t5 = parseNum(anglesObj[5], cfg.gripper.defaultDeg);
+
+      const m1Raw = cfg.motors[1].s * t1 + cfg.motors[1].offset;
+      const m2Raw = cfg.motors[2].s * t2 + cfg.motors[2].offset;
+      const q3 = cfg.kinematicType === '4bar' ? (t2 + t3) : t3;
+      const m3Raw = cfg.motors[3].s * q3 + cfg.motors[3].offset;
+      const m4Raw = cfg.motors[4].s * t4 + cfg.motors[4].offset;
+      const m5Raw = clamp(t5, 0, 180);
+
+      const raw = { 1: m1Raw, 2: m2Raw, 3: m3Raw, 4: m4Raw, 5: m5Raw };
+      const clamped = {};
+      const violations = [];
+      [1, 2, 3, 4].forEach(k => {
+        const mn = cfg.motors[k].min, mx = cfg.motors[k].max;
+        clamped[k] = clamp(raw[k], mn, mx);
+        if (raw[k] < mn - 0.05 || raw[k] > mx + 0.05) {
+          violations.push(`M${k} (${raw[k].toFixed(1)}° ∉ [${mn}°, ${mx}°])`);
+        }
       });
+      clamped[5] = clamp(m5Raw, 0, 180);
+      return { raw, clamped, violations, ok: violations.length === 0 };
+    }
+
+    // Inverse mapping for Montaj Sıfır 90° (all M1..M5 = 90°)
+    function motor90ToJointAngles(profileId = state.activeProfile) {
+      const cfg = getProfileConfig(profileId);
+      const t1 = (90 - cfg.motors[1].offset) / (cfg.motors[1].s || 1);
+      const t2 = (90 - cfg.motors[2].offset) / (cfg.motors[2].s || 1);
+      const q3 = (90 - cfg.motors[3].offset) / (cfg.motors[3].s || 1);
+      const t3 = cfg.kinematicType === '4bar' ? (q3 - t2) : q3;
+      const t4 = (90 - cfg.motors[4].offset) / (cfg.motors[4].s || 1);
+      return { 1: t1, 2: t2, 3: t3, 4: t4, 5: 90 };
+    }
+
+    // Pure Standard DH Forward Kinematics (MM4015) — returns mm coordinates & 4x4 matrix
+    function computeFK(t1Deg, t2Deg, t3Deg, t4Deg, dhParams) {
+      const d1 = dhParams.d1, a2 = dhParams.a2, a3 = dhParams.a3, a4 = dhParams.a4;
+      const A1 = makeDHMatrixMm(t1Deg, d1, 0, 90);
+      const A2 = makeDHMatrixMm(t2Deg, 0, a2, 0);
+      const A3 = makeDHMatrixMm(t3Deg, 0, a3, 0);
+      const A4 = makeDHMatrixMm(t4Deg, 0, a4, 0);
+      const T12 = new THREE.Matrix4().multiplyMatrices(A1, A2);
+      const T13 = new THREE.Matrix4().multiplyMatrices(T12, A3);
+      const T04 = new THREE.Matrix4().multiplyMatrices(T13, A4);
+      const e = T04.elements;
+      return {
+        T04,
+        T1: A1,
+        T2: T12,
+        T3: T13,
+        x: e[12],
+        y: e[13],
+        z: e[14],
+        r: Math.hypot(e[12], e[13]),
+        pitch: t2Deg + t3Deg + t4Deg
+      };
     }
 
     async function fetchLiveData(silent = false) {
@@ -1030,7 +1551,6 @@
           }));
         }
         state.isLive = true;
-        initDefaultsFromData(false);
         renderAll();
         setSyncBadge('live', 'Live Sheets Connected');
         if (!silent) showToast('Live Google Sheets data synced.');
@@ -1042,31 +1562,55 @@
     }
 
     function initDefaultsFromData(resetAngles = true) {
-      const dh = state.data.kinematik_dh || [];
-      dh.forEach(j => {
-        const id = Number(j.eklem_no);
+      const cfg = getProfileConfig();
+      const pose = cfg.poses.default;
+      [1, 2, 3, 4, 5].forEach(id => {
         if (resetAngles || state.jointAngles[id] === undefined) {
-          state.jointAngles[id] = parseNum(j.theta_varsayilan_deg, 0);
+          state.jointAngles[id] = pose[id];
         }
       });
+      state.trajDurationMs = cfg.defaultDurationMs || 1500;
+      const durInp = document.getElementById('trajDurationInput');
+      const durLbl = document.getElementById('trajDurationLabel');
+      if (durInp) durInp.value = state.trajDurationMs;
+      if (durLbl) durLbl.textContent = `${(state.trajDurationMs / 1000).toFixed(1)}s`;
       if (resetAngles) state.activePose = 'default';
     }
 
+    function selectArmProfile(profileId) {
+      if (!DEFAULT_ARM_PROFILES[profileId]) return;
+      state.activeProfile = profileId;
+      state.labPreview = null;
+      const banner = document.getElementById('labPreviewBanner');
+      if (banner) banner.classList.add('hidden');
+      toggleAnimation(false);
+      state.ikAnim = null;
+      if (ikTargetMesh) ikTargetMesh.visible = false;
+
+      initDefaultsFromData(true);
+      const cfg = getProfileConfig();
+      camTarget.set(0, cfg.camTargetY || 1.6, 0);
+      animateCameraTo(0.78, 1.05, cfg.camRadius || 6.0);
+
+      renderAll();
+      showToast(`Aktif profil: ${cfg.name}`);
+    }
+
     function updatePoseButtons() {
-      const labels = { default: 'Default', horizontal: 'Full Horizontal', folded: 'Folded' };
+      const labels = { default: 'Nötr / Dik', horizontal: 'Tam Açık', folded: 'Park / Katlı', assembly90: 'Montaj Sıfır 90°' };
       const statusEl = document.getElementById('poseStatusText');
       if (statusEl) {
         if (state.isAnimating) {
           statusEl.textContent = 'Animating';
           statusEl.className = 'text-[11px] text-emerald-400 font-medium';
         } else if (state.ikAnim) {
-          statusEl.textContent = 'IK Moving...';
+          statusEl.textContent = 'Kübik Yörünge...';
           statusEl.className = 'text-[11px] text-fuchsia-400 font-medium';
         } else if (state.activePose && labels[state.activePose]) {
           statusEl.textContent = labels[state.activePose];
           statusEl.className = 'text-[11px] text-sky-400 font-medium';
         } else {
-          statusEl.textContent = 'Custom';
+          statusEl.textContent = 'Özel';
           statusEl.className = 'text-[11px] text-slate-400 font-medium';
         }
       }
@@ -1083,20 +1627,24 @@
     }
 
     function renderKPIs() {
+      const cfg = getProfileConfig();
+      const totalReach = cfg.dh.a2 + cfg.dh.a3 + cfg.dh.a4;
       const wClosed = getParam('arac_en_kapali', 30);
       const wOpen = getParam('arac_en_acik', 42);
       const length = getParam('arac_boy', 30);
       const height = getParam('arac_yukseklik', 12);
-      const dof = getParam('kol_dof', 4);
-      const loadG = getParam('hedef_yuk', 250);
-      const sf = getParam('guvenlik_katsayisi', 1.5);
-      const volt = getParam('sistem_voltaj', 6);
+      const sf = getParam('guvenlik_katsayisi', 2.0);
 
-      document.getElementById('kpiChassis').textContent = `${wClosed}×${length} cm`;
-      document.getElementById('kpiChassisSub').textContent = `Expanded: ${wOpen} cm • Mount: ${height} cm`;
+      if (!cfg.hasChassis) {
+        document.getElementById('kpiChassis').textContent = 'Masaüstü (Z = 0)';
+        document.getElementById('kpiChassisSub').textContent = `Araç Yok • d₁: ${cfg.dh.d1.toFixed(1)} mm • 4-Bar 1:1`;
+      } else {
+        document.getElementById('kpiChassis').textContent = `${wClosed}×${length} cm`;
+        document.getElementById('kpiChassisSub').textContent = `Expanded: ${wOpen} cm • Mount: ${height} cm`;
+      }
 
-      document.getElementById('kpiDof').textContent = `${dof} DOF + Gripper`;
-      document.getElementById('kpiDofSub').textContent = `Target payload: ${loadG} g • Supply: ${volt} V`;
+      document.getElementById('kpiDof').textContent = cfg.kinematicType === '4bar' ? '4-DOF + 4-Bar' : '4-DOF Seri Kol';
+      document.getElementById('kpiDofSub').textContent = `Erişim: ${totalReach.toFixed(1)} mm • Güç: ${cfg.supplyV} V`;
 
       const torkList = state.data.tork_hesabi || [];
       let okCount = 0, worst = null;
@@ -1111,7 +1659,7 @@
       kpiTorque.textContent = `${okCount} / ${torkList.length} PASS`;
       kpiTorque.className = 'text-xl sm:text-2xl font-bold tracking-tight ' + (okCount === torkList.length ? 'text-emerald-400' : 'text-rose-400');
       document.getElementById('kpiTorqueSub').textContent = worst
-        ? `Critical: ${worst.name} (${worst.pct.toFixed(1)}%) • ${sf}×`
+        ? `Sheets: ${worst.name} (${worst.pct.toFixed(1)}%) • ${sf}×`
         : `Safety factor: ${sf}×`;
 
       const bom = state.data.bom_malzemeler || [];
@@ -1121,8 +1669,126 @@
       document.getElementById('kpiCostSub').textContent = `${bom.length} items • ${totalQty} total units`;
     }
 
+    function renderIKPresets() {
+      const cfg = getProfileConfig();
+      const wrap = document.getElementById('ikPresetsContainer');
+      if (!wrap) return;
+      wrap.innerHTML = `<span class="text-slate-500">Örnekler:</span>` + cfg.ikPresets.map(pr => {
+        const cls = pr.danger
+          ? 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border-rose-500/30'
+          : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border-slate-700/80';
+        return `<button type="button" data-ik-preset="${pr.x},${pr.y},${pr.z},${pr.p}" class="ik-preset-btn px-2 py-0.5 rounded border transition ${cls}">${escapeHtml(pr.label)}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.ik-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [x, y, z, p] = btn.getAttribute('data-ik-preset').split(',').map(Number);
+          document.getElementById('ikXInput').value = x;
+          document.getElementById('ikYInput').value = y;
+          document.getElementById('ikZInput').value = z;
+          document.getElementById('ikPitchInput').value = p;
+          runIKTarget();
+        });
+      });
+
+      // Set first reachable preset as initial values when switching profiles
+      const first = cfg.ikPresets[0];
+      if (first) {
+        document.getElementById('ikXInput').value = first.x;
+        document.getElementById('ikYInput').value = first.y;
+        document.getElementById('ikZInput').value = first.z;
+        document.getElementById('ikPitchInput').value = first.p;
+      }
+    }
+
+    function renderCalibrationDrawer() {
+      const cfg = getProfileConfig();
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+      setVal('calD1', cfg.dh.d1);
+      setVal('calA2', cfg.dh.a2);
+      setVal('calA3', cfg.dh.a3);
+      setVal('calA4', cfg.dh.a4);
+      setVal('calTh3Min', cfg.th3Guard.min);
+      setVal('calTh3Max', cfg.th3Guard.max);
+      setVal('calGripOpen', cfg.gripper.openDeg);
+      setVal('calGripClose', cfg.gripper.closeDeg);
+
+      const formulaBadge = document.getElementById('calMotorFormulaBadge');
+      if (formulaBadge) {
+        formulaBadge.textContent = cfg.kinematicType === '4bar'
+          ? 'M₃ = s₃·(θ₂ + θ₃) + offset₃ (4-Bar Mutlak)'
+          : 'M₃ = s₃·θ₃ + offset₃ (Seri)';
+      }
+
+      const mRes = jointToMotorAngles(state.jointAngles);
+      const tbody = document.getElementById('calMotorTableBody');
+      if (tbody) {
+        tbody.innerHTML = [1, 2, 3, 4].map(k => {
+          const m = cfg.motors[k];
+          const curM = mRes.raw[k];
+          const outOfRange = curM < m.min - 0.05 || curM > m.max + 0.05;
+          return `
+            <tr>
+              <td class="py-1.5 pr-2 font-medium text-slate-200 whitespace-nowrap">${escapeHtml(m.name)}</td>
+              <td class="py-1.5 px-1.5">
+                <select data-cal-m="${k}" data-cal-f="s" class="cal-motor-input px-1.5 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-xs text-slate-100">
+                  <option value="1" ${m.s >= 0 ? 'selected' : ''}>+1</option>
+                  <option value="-1" ${m.s < 0 ? 'selected' : ''}>-1</option>
+                </select>
+              </td>
+              <td class="py-1.5 px-1.5"><input type="number" step="1" data-cal-m="${k}" data-cal-f="offset" value="${m.offset}" class="cal-motor-input w-16 px-1.5 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-xs text-slate-100" /></td>
+              <td class="py-1.5 px-1.5"><input type="number" step="1" min="0" max="180" data-cal-m="${k}" data-cal-f="min" value="${m.min}" class="cal-motor-input w-16 px-1.5 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-xs text-slate-100" /></td>
+              <td class="py-1.5 px-1.5"><input type="number" step="1" min="0" max="180" data-cal-m="${k}" data-cal-f="max" value="${m.max}" class="cal-motor-input w-16 px-1.5 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-xs text-slate-100" /></td>
+              <td id="calLiveM-${k}" class="py-1.5 pl-2 text-right font-mono font-semibold ${outOfRange ? 'text-rose-400' : 'text-sky-300'}">${curM.toFixed(1)}°</td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.cal-motor-input').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const k = Number(inp.getAttribute('data-cal-m'));
+            const f = inp.getAttribute('data-cal-f');
+            const ov = ensureProfileOverride();
+            ov.motors[k][f] = parseNum(inp.value, ov.motors[k][f]);
+            saveCalibrations();
+            updateJointDisplays();
+            updateArm3D();
+            renderDHTable();
+          });
+        });
+      }
+
+      const testGrid = document.getElementById('singleAxisTestGrid');
+      if (testGrid) {
+        const chLabels = ['Ch1 Taban', 'Ch2 Omuz', 'Ch3 4-Bar/Dirsek', 'Ch4 Bilek', 'Ch5 Üst Çene'];
+        testGrid.innerHTML = [1, 2, 3, 4, 5].map(ch => {
+          const curVal = Math.round(mRes.clamped[ch] || 90);
+          return `
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold text-slate-200">${chLabels[ch - 1]}</span>
+                <span id="singleTestVal-${ch}" class="font-mono text-cyan-300 font-semibold">${curVal}°</span>
+              </div>
+              <input type="range" min="0" max="180" step="1" value="${curVal}" data-test-ch="${ch}" class="single-axis-slider w-full" />
+            </div>
+          `;
+        }).join('');
+
+        testGrid.querySelectorAll('.single-axis-slider').forEach(sl => {
+          sl.addEventListener('input', e => {
+            const ch = Number(e.target.getAttribute('data-test-ch'));
+            const deg = Number(e.target.value);
+            const lbl = document.getElementById(`singleTestVal-${ch}`);
+            if (lbl) lbl.textContent = `${deg}°`;
+            sendSerialCommand(`S,${ch},${deg.toFixed(1)}`);
+          });
+        });
+      }
+    }
+
     function renderJointSliders() {
       const container = document.getElementById('jointSliders');
+      const cfg = getProfileConfig();
       const dh = getActiveDH();
       let totalMass = 0;
       container.innerHTML = dh.map(j => {
@@ -1135,7 +1801,7 @@
         return `
           <div class="space-y-1">
             <div class="flex items-center justify-between text-xs gap-2">
-              <span class="font-medium text-slate-200 truncate">${id}. ${escapeHtml(j.eklem_adi)}${isGripper ? ' <span class="text-[10px] text-slate-400">(Jaw)</span>' : ''}</span>
+              <span class="font-medium text-slate-200 truncate">${id}. ${escapeHtml(j.eklem_adi)}${isGripper ? ' <span class="text-[10px] text-amber-400">(Bağımsız)</span>' : ''}</span>
               <div class="flex items-center gap-1 shrink-0">
                 <input type="number" data-joint-num="${id}" min="${min}" max="${max}" step="1" value="${Math.round(val)}" class="joint-num-input w-16 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-right font-mono text-xs font-semibold text-sky-300 focus:outline-none focus:border-sky-500" />
                 <span class="text-slate-400 font-mono text-xs">°</span>
@@ -1152,6 +1818,8 @@
       }).join('');
 
       document.getElementById('totalArmMass').textContent = `${totalMass} g`;
+      const actEl = document.getElementById('profileActuatorsText');
+      if (actEl) actEl.textContent = cfg.actuators;
 
       const applyManualAngle = (id, rawVal) => {
         if (state.isAnimating) toggleAnimation(false);
@@ -1166,6 +1834,7 @@
         updatePoseButtons();
         updateJointDisplays();
         updateArm3D();
+        maybeLiveSyncHardware();
       };
 
       container.querySelectorAll('.joint-slider').forEach(slider => {
@@ -1182,6 +1851,9 @@
 
     function updateJointDisplays() {
       const dh = getActiveDH();
+      const cfg = getProfileConfig();
+      const mRes = jointToMotorAngles(state.jointAngles);
+
       dh.forEach(j => {
         const id = Number(j.eklem_no);
         const val = state.jointAngles[id] || 0;
@@ -1192,15 +1864,52 @@
         if (numInp && document.activeElement !== numInp) numInp.value = Math.round(val);
         const cell = document.getElementById(`dhCurrent-${id}`);
         if (cell) cell.textContent = `${rounded.toFixed(1)}°`;
+        const mCell = document.getElementById(`dhMotor-${id}`);
+        if (mCell) {
+          const mv = mRes.raw[id];
+          mCell.textContent = `${mv.toFixed(1)}°`;
+        }
+        const calM = document.getElementById(`calLiveM-${id}`);
+        if (calM && id <= 4) {
+          const mv = mRes.raw[id];
+          const lim = cfg.motors[id];
+          calM.textContent = `${mv.toFixed(1)}°`;
+          calM.className = 'py-1.5 pl-2 text-right font-mono font-semibold ' + ((mv < lim.min - 0.05 || mv > lim.max + 0.05) ? 'text-rose-400' : 'text-sky-300');
+        }
       });
+
+      const jvm = document.getElementById('jointVsMotorGrid');
+      if (jvm) {
+        const labels = ['Taban (θ₁ / M₁)', 'Omuz (θ₂ / M₂)', cfg.kinematicType === '4bar' ? '4-Bar Dirsek (θ₃ / M₃)' : 'Dirsek (θ₃ / M₃)', 'Bilek (θ₄ / M₄)', 'Üst Çene (M₅)'];
+        jvm.innerHTML = [1, 2, 3, 4, 5].map(id => {
+          const th = (state.jointAngles[id] || 0).toFixed(1);
+          const mv = mRes.raw[id].toFixed(1);
+          const isBad = id <= 4 && (mRes.raw[id] < cfg.motors[id].min - 0.05 || mRes.raw[id] > cfg.motors[id].max + 0.05);
+          return `
+            <div class="rounded-xl p-2.5 border ${isBad ? 'bg-rose-500/15 border-rose-500/45' : 'bg-slate-950/75 border-slate-800/90'} font-mono text-xs">
+              <div class="text-[10px] text-slate-400 font-sans truncate">${labels[id - 1]}</div>
+              <div class="mt-1 flex items-baseline justify-between gap-1">
+                <span class="text-sky-300 font-semibold">${id <= 4 ? `θ=${th}°` : 'Manuel'}</span>
+                <span class="${isBad ? 'text-rose-300 font-bold' : 'text-emerald-300 font-semibold'}">M${id}=${mv}°</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function renderDHTable() {
       const tbody = document.getElementById('dhTableBody');
+      const cfg = getProfileConfig();
       const dh = getActiveDH();
+      const mRes = jointToMotorAngles(state.jointAngles);
+      const srcLbl = document.getElementById('dhSourceLabel');
+      if (srcLbl) srcLbl.innerHTML = `Profil: <code class="text-sky-400">${escapeHtml(cfg.shortName)}</code>`;
+
       tbody.innerHTML = dh.map(j => {
         const id = Number(j.eklem_no);
         const cur = (state.jointAngles[id] || 0).toFixed(1);
+        const mot = mRes.raw[id].toFixed(1);
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="px-4 py-2.5 font-mono text-slate-400">${id}</td>
@@ -1211,7 +1920,7 @@
             <td class="px-4 py-2.5 text-right font-mono">${parseNum(j.d_mm)}</td>
             <td class="px-4 py-2.5 text-right font-mono text-slate-400">${parseNum(j.theta_min_deg)}° / ${parseNum(j.theta_max_deg)}°</td>
             <td id="dhCurrent-${id}" class="px-4 py-2.5 text-right font-mono font-semibold text-sky-300">${cur}°</td>
-            <td class="px-4 py-2.5 text-right font-mono text-slate-300">${parseNum(j.uzuv_kutle_g)} / ${parseNum(j.motor_kutle_g)}</td>
+            <td id="dhMotor-${id}" class="px-4 py-2.5 text-right font-mono font-semibold text-emerald-300">${mot}°</td>
           </tr>
         `;
       }).join('');
@@ -1416,38 +2125,44 @@
       rightPod.position.z = offset;
     }
 
+    function getVisualMountY() {
+      const cfg = getProfileConfig();
+      if (!cfg.hasChassis) return 0;
+      return getParam('arac_yukseklik', 12) / 10;
+    }
+
     function buildWorkspace3D() {
       if (!workspaceGroup) return;
       while (workspaceGroup.children.length > 0) workspaceGroup.remove(workspaceGroup.children[0]);
 
+      const cfg = getProfileConfig();
       const dh = getActiveDH();
       if (dh.length < 4) return;
-      const j1 = dh[0], j2 = dh[1], j3 = dh[2], j4 = dh[3], j5 = dh[4];
-      const mountY = getParam('arac_yukseklik', 12) / 10;
-      const d1 = parseNum(j1.d_mm, 60) / 100;
-      const L2 = parseNum(j2.a_mm, 120) / 100;
-      const L3 = parseNum(j3.a_mm, 110) / 100;
-      const L4 = (parseNum(j4.a_mm, 60) + (j5 ? parseNum(j5.a_mm, 50) : 0)) / 100;
+      const mountY = getVisualMountY();
+      const d1 = parseNum(dh[0].d_mm, 122.6) / 100;
+      const L2 = parseNum(dh[1].a_mm, 100) / 100;
+      const L3 = parseNum(dh[2].a_mm, 80) / 100;
+      const L4 = parseNum(dh[3].a_mm, 96.51) / 100;
       const maxReach = L2 + L3 + L4;
 
       const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(maxReach, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.62),
+        new THREE.SphereGeometry(maxReach, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.65),
         new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.055, side: THREE.DoubleSide, depthWrite: false })
       );
       dome.position.y = mountY + d1;
       workspaceGroup.add(dome);
 
       const wireDome = new THREE.Mesh(
-        new THREE.SphereGeometry(maxReach, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
+        new THREE.SphereGeometry(maxReach, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.65),
         new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.09, depthWrite: false })
       );
       wireDome.position.y = mountY + d1;
       workspaceGroup.add(wireDome);
 
-      const t1Min = parseNum(j1.theta_min_deg, -90), t1Max = parseNum(j1.theta_max_deg, 90);
-      const t2Min = parseNum(j2.theta_min_deg, 0), t2Max = parseNum(j2.theta_max_deg, 180);
-      const t3Min = parseNum(j3.theta_min_deg, -135), t3Max = parseNum(j3.theta_max_deg, 135);
-      const t4Min = parseNum(j4.theta_min_deg, -90), t4Max = parseNum(j4.theta_max_deg, 90);
+      const t1Min = parseNum(dh[0].theta_min_deg, -90), t1Max = parseNum(dh[0].theta_max_deg, 90);
+      const t2Min = parseNum(dh[1].theta_min_deg, 0), t2Max = parseNum(dh[1].theta_max_deg, 150);
+      const t3Min = parseNum(dh[2].theta_min_deg, -145), t3Max = parseNum(dh[2].theta_max_deg, 10);
+      const t4Min = parseNum(dh[3].theta_min_deg, -90), t4Max = parseNum(dh[3].theta_max_deg, 90);
 
       const positions = [];
       const steps1 = 12, steps2 = 10, steps3 = 10, steps4 = 4;
@@ -1466,7 +2181,7 @@
               const th234 = th23 + th4;
               const r = r3 + L4 * Math.cos(th234);
               const zScene = mountY + d1 + z3 + L4 * Math.sin(th234);
-              if (zScene < 0.05) continue;
+              if (zScene < 0.02) continue;
               positions.push(r * c1, zScene, -(r * s1));
             }
           }
@@ -1480,39 +2195,130 @@
       })));
     }
 
-    function makeDHMatrix(thetaDeg, dMm, aMm, alphaDeg) {
+    // Standard DH Transformation Matrix in millimeters (MM4015)
+    function makeDHMatrixMm(thetaDeg, dMm, aMm, alphaDeg) {
       const th = THREE.MathUtils.degToRad(thetaDeg);
       const al = THREE.MathUtils.degToRad(alphaDeg);
       const ct = Math.cos(th), st = Math.sin(th);
       const ca = Math.cos(al), sa = Math.sin(al);
-      const a = aMm / 100, d = dMm / 100;
       const m = new THREE.Matrix4();
-      m.set(ct, -st * ca, st * sa, a * ct, st, ct * ca, -ct * sa, a * st, 0, sa, ca, d, 0, 0, 0, 1);
+      m.set(
+        ct, -st * ca,  st * sa, aMm * ct,
+        st,  ct * ca, -ct * sa, aMm * st,
+        0,   sa,       ca,      dMm,
+        0,   0,        0,       1
+      );
       return m;
     }
 
-    function robotToScene(vec) {
-      const mountY = getParam('arac_yukseklik', 12) / 10;
-      return new THREE.Vector3(vec.x, vec.z + mountY, -vec.y);
+    // Exact Right-Handed Mapping: three.x = dh.x, three.y = dh.z, three.z = -dh.y (1 scene unit = 100 mm)
+    function robotMmToScene(xMm, yMm, zMm) {
+      const mountY = getVisualMountY();
+      return new THREE.Vector3(xMm / 100, (zMm / 100) + mountY, -yMm / 100);
+    }
+
+    function robotDirToScene(vx, vy, vz) {
+      return new THREE.Vector3(vx, vz, -vy).normalize();
     }
 
     function createLinkCylinder(p1, p2, radius, material) {
       const dir = new THREE.Vector3().subVectors(p2, p1);
       const len = dir.length();
       if (len < 0.001) return null;
-      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 1.08, len, 18), material);
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 1.06, len, 18), material);
       mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
       return mesh;
     }
 
+    function createRevoluteJointMesh(centerScene, axisScene, radius, length, bodyMat, capMat, pinMat) {
+      const grp = new THREE.Group();
+      grp.position.copy(centerScene);
+      grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axisScene.clone().normalize());
+      grp.add(new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 24), bodyMat));
+      const capOffset = length / 2;
+      [-capOffset, capOffset].forEach(yOff => {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.1, radius * 1.1, 0.036, 24), capMat);
+        cap.position.y = yOff;
+        grp.add(cap);
+      });
+      grp.add(new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.4, radius * 0.4, length + 0.06, 16), pinMat));
+      return grp;
+    }
+
+    // Wrist-frame-locked Fixed Lower Jaw (TCP at a4, zero vertical offset) + Independent Pivoting Upper Jaw
+    function createFixedLowerPivotingUpperGripper(wristScene, tipScene, T_final, openingDeg, scale = 1.0) {
+      const e = T_final.elements;
+      const fwd = robotDirToScene(e[0], e[1], e[2]);
+      const up = robotDirToScene(e[4], e[5], e[6]);
+      const side = new THREE.Vector3().crossVectors(fwd, up).normalize();
+      const orthoUp = new THREE.Vector3().crossVectors(side, fwd).normalize();
+
+      const basis = new THREE.Matrix4().makeBasis(fwd, orthoUp, side);
+      const grp = new THREE.Group();
+      grp.position.copy(wristScene);
+      grp.quaternion.setFromRotationMatrix(basis);
+
+      const len = wristScene.distanceTo(tipScene);
+      const servoMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.35 });
+      const lowerJawMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.55, roughness: 0.28 });
+      const upperJawMat = new THREE.MeshStandardMaterial({ color: 0xfb923c, metalness: 0.5, roughness: 0.3 });
+      const pinMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 });
+
+      // Wrist servo housing
+      const bodyW = Math.min(len * 0.34, 0.34 * scale);
+      const wristBox = new THREE.Mesh(new THREE.BoxGeometry(bodyW, 0.22 * scale, 0.20 * scale), servoMat);
+      wristBox.position.set(bodyW * 0.35, 0, 0);
+      grp.add(wristBox);
+
+      // Fixed Lower Jaw aligned strictly on local X-axis (vertical offset = 0 at TCP tip!)
+      const jawLen = Math.max(0.25, len - bodyW * 0.2);
+      const lowerBar = new THREE.Mesh(new THREE.BoxGeometry(jawLen, 0.052 * scale, 0.11 * scale), lowerJawMat);
+      lowerBar.position.set(bodyW * 0.2 + jawLen / 2, -0.026 * scale, 0);
+      grp.add(lowerBar);
+
+      // Small upward lip right at TCP for hook/ring gripping
+      const tipLip = new THREE.Mesh(new THREE.BoxGeometry(0.048 * scale, 0.095 * scale, 0.11 * scale), lowerJawMat);
+      tipLip.position.set(len - 0.024 * scale, 0.022 * scale, 0);
+      grp.add(tipLip);
+
+      // MG90S micro-servo housing for Upper Jaw
+      const microServo = new THREE.Mesh(new THREE.BoxGeometry(0.14 * scale, 0.11 * scale, 0.11 * scale), servoMat);
+      microServo.position.set(bodyW * 0.65, 0.12 * scale, 0);
+      grp.add(microServo);
+
+      // Upper Jaw pivot hinge
+      const hingeX = bodyW * 0.85;
+      const hingeY = 0.09 * scale;
+      const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.025 * scale, 0.025 * scale, 0.18 * scale, 14), pinMat);
+      hingePin.rotation.x = Math.PI / 2;
+      hingePin.position.set(hingeX, hingeY, 0);
+      grp.add(hingePin);
+
+      // Pivoting Upper Jaw (only controlled by M5 gripper slider)
+      const upperPivot = new THREE.Group();
+      upperPivot.position.set(hingeX, hingeY, 0);
+      upperPivot.rotation.z = THREE.MathUtils.degToRad(clamp(openingDeg, 0, 90));
+
+      const upperLen = Math.max(0.22, len - hingeX - 0.02 * scale);
+      const upperArm = new THREE.Mesh(new THREE.BoxGeometry(upperLen, 0.044 * scale, 0.092 * scale), upperJawMat);
+      upperArm.position.set(upperLen / 2, 0, 0);
+      upperPivot.add(upperArm);
+
+      const upperTip = new THREE.Mesh(new THREE.BoxGeometry(0.044 * scale, 0.085 * scale, 0.092 * scale), upperJawMat);
+      upperTip.position.set(upperLen - 0.022 * scale, -0.035 * scale, 0);
+      upperPivot.add(upperTip);
+
+      grp.add(upperPivot);
+      return grp;
+    }
+
     function updateKinematicsTelemetry(T_final, xMm, yMm, zMm, rMm) {
       const e = T_final.elements;
-      const mountMm = getParam('arac_yukseklik', 12) * 10;
       const rows = [
-        [e[0], e[4], e[8],  e[12] * 100],
-        [e[1], e[5], e[9],  e[13] * 100],
-        [e[2], e[6], e[10], e[14] * 100 + mountMm],
+        [e[0], e[4], e[8],  e[12]],
+        [e[1], e[5], e[9],  e[13]],
+        [e[2], e[6], e[10], e[14]],
         [0,    0,    0,     1]
       ];
       const grid = document.getElementById('matrixT04Grid');
@@ -1527,7 +2333,7 @@
               formatted = (Math.abs(val) < 0.0005 ? 0 : val).toFixed(3);
             } else if (r < 3 && c === 3) {
               cls += 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 font-semibold';
-              formatted = `${val.toFixed(1)}`;
+              formatted = `${val.toFixed(2)}`;
             } else {
               cls += 'bg-slate-900/90 border-slate-800 text-slate-500';
               formatted = val.toFixed(0);
@@ -1540,16 +2346,16 @@
 
       const th3 = state.jointAngles[3] || 0;
       const elbowSin = Math.abs(Math.sin(THREE.MathUtils.degToRad(th3)));
-      const radialFactor = clamp(rMm / 50, 0, 1);
+      const radialFactor = clamp(rMm / 40, 0, 1);
       const manipPct = Math.round(Math.min(elbowSin, radialFactor) * 100);
-      const isElbowSing = elbowSin < 0.14;
-      const isBaseSing = rMm < 25;
+      const isElbowSing = elbowSin < 0.05;
+      const isBaseSing = rMm < 15;
       const isSingularity = isElbowSing || isBaseSing;
-      const isCaution = !isSingularity && (manipPct < 30);
+      const isCaution = !isSingularity && (elbowSin < 0.16 || manipPct < 25);
 
       document.getElementById('manipulabilityVal').textContent = `${manipPct}%`;
       document.getElementById('elbowDexVal').textContent = elbowSin.toFixed(3);
-      document.getElementById('baseAxisVal').textContent = `${rMm} mm`;
+      document.getElementById('baseAxisVal').textContent = `${rMm.toFixed(1)} mm`;
 
       const bar = document.getElementById('manipulabilityBar');
       const badge = document.getElementById('singularityBadge');
@@ -1560,287 +2366,371 @@
 
       if (isSingularity) {
         const reason = isElbowSing && isBaseSing
-          ? 'Elbow nearly straight (θ₃ ≈ 0°) and tip over base Z-axis (R ≈ 0).'
-          : isElbowSing ? `Elbow nearly straight (θ₃ = ${Math.round(th3)}°) — boundary singularity.`
-          : `End-effector over base Z-axis (R = ${rMm} mm) — overhead singularity.`;
+          ? 'Dirsek tam düz (|sin θ₃| < 0.05) ve uç taban Z-ekseni üstünde (R ≈ 0).'
+          : isElbowSing ? `Dirsek tekil noktaya çok yakın (θ₃ = ${th3.toFixed(1)}°, |sin θ₃| = ${elbowSin.toFixed(3)} < 0.05).`
+          : `Uç taban Z-ekseni üstünde (R = ${rMm.toFixed(1)} mm) — eksen üstü tekillik.`;
         bar.className = 'h-full bg-rose-500 transition-all duration-150';
         badge.textContent = 'SINGULARITY';
         badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold border bg-rose-500/20 text-rose-300 border-rose-500/50 animate-pulse';
         msg.className = 'rounded-xl p-2.5 text-xs border bg-rose-500/15 border-rose-500/40 text-rose-200';
-        msg.textContent = `Singularity Warning: Control precision dropping. ${reason}`;
+        msg.textContent = `Tekil Nokta Uyarısı: ${reason}`;
         banner.classList.remove('hidden');
-        bannerReason.textContent = `Control precision dropping — ${reason}`;
+        bannerReason.textContent = reason;
       } else if (isCaution) {
         bar.className = 'h-full bg-amber-400 transition-all duration-150';
         badge.textContent = 'CAUTION';
         badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold border bg-amber-500/15 text-amber-300 border-amber-500/40';
         msg.className = 'rounded-xl p-2.5 text-xs border bg-amber-500/10 border-amber-500/30 text-amber-200';
-        msg.textContent = 'Approaching singularity boundary; joint velocities will increase near full extension.';
+        msg.textContent = 'Tekil nokta sınırına yaklaşılıyor; tam uzanımda eklem hızları artar.';
         banner.classList.add('hidden');
       } else {
         bar.className = 'h-full bg-emerald-400 transition-all duration-150';
         badge.textContent = 'NORMAL';
         badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold border bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
         msg.className = 'rounded-xl p-2.5 text-xs border bg-emerald-500/10 border-emerald-500/30 text-emerald-200';
-        msg.textContent = 'Well-conditioned pose. Joint velocities map cleanly to end-effector motion.';
+        msg.textContent = 'İyi koşullu duruş. Eklem hızları uç işlemci hareketine temiz eşleniyor.';
         banner.classList.add('hidden');
       }
-    }
-
-    function robotDirToScene(vx, vy, vz) {
-      return new THREE.Vector3(vx, vz, -vy).normalize();
-    }
-
-    function createRevoluteJointMesh(centerScene, axisScene, radius, length, bodyMat, capMat, pinMat) {
-      const grp = new THREE.Group();
-      grp.position.copy(centerScene);
-      grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axisScene.clone().normalize());
-
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 24), bodyMat);
-      grp.add(body);
-
-      const capOffset = length / 2;
-      [-capOffset, capOffset].forEach(yOff => {
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.1, radius * 1.1, 0.04, 24), capMat);
-        cap.position.y = yOff;
-        grp.add(cap);
-      });
-
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.42, radius * 0.42, length + 0.07, 16), pinMat);
-      grp.add(pin);
-
-      return grp;
-    }
-
-    function createHookJawGripper(tipScene, T_final, openingDeg) {
-      const e = T_final.elements;
-      const fwd = robotDirToScene(e[0], e[1], e[2]);
-      const up = robotDirToScene(e[4], e[5], e[6]);
-      const side = new THREE.Vector3().crossVectors(fwd, up).normalize();
-      const orthoUp = new THREE.Vector3().crossVectors(side, fwd).normalize();
-
-      const basis = new THREE.Matrix4().makeBasis(fwd, orthoUp, side);
-      const gripperGrp = new THREE.Group();
-      gripperGrp.position.copy(tipScene);
-      gripperGrp.quaternion.setFromRotationMatrix(basis);
-
-      const bracketMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
-      const hookMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.55, roughness: 0.28 });
-      const upperJawMat = new THREE.MeshStandardMaterial({ color: 0xfb923c, metalness: 0.5, roughness: 0.3 });
-      const pinMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 });
-
-      // Wrist mount bracket
-      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.16), bracketMat);
-      bracket.position.set(-0.02, 0, 0);
-      gripperGrp.add(bracket);
-
-      // Fixed Lower Hook (shank + upward hook lip for ring/handle lifting)
-      const lowerShank = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.055, 0.11), hookMat);
-      lowerShank.position.set(0.18, -0.075, 0);
-      gripperGrp.add(lowerShank);
-
-      const hookLip = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.14, 0.11), hookMat);
-      hookLip.position.set(0.335, -0.015, 0);
-      gripperGrp.add(hookLip);
-
-      // Hinge pin for pivoting upper jaw
-      const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.19, 14), pinMat);
-      hingePin.rotation.x = Math.PI / 2;
-      hingePin.position.set(0.04, 0.07, 0);
-      gripperGrp.add(hingePin);
-
-      // Pivoting Upper Jaw / Safety Latch (rotates around local +Z = side axis)
-      const upperPivot = new THREE.Group();
-      upperPivot.position.set(0.04, 0.07, 0);
-      upperPivot.rotation.z = THREE.MathUtils.degToRad(clamp(openingDeg, 0, 90));
-
-      const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.048, 0.095), upperJawMat);
-      upperArm.position.set(0.15, 0, 0);
-      upperPivot.add(upperArm);
-
-      const upperTip = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.095, 0.095), upperJawMat);
-      upperTip.position.set(0.285, -0.035, 0);
-      upperPivot.add(upperTip);
-
-      gripperGrp.add(upperPivot);
-      return gripperGrp;
     }
 
     function updateArm3D() {
       if (!armGroup) return;
       while (armGroup.children.length > 0) armGroup.remove(armGroup.children[0]);
 
+      const cfg = getProfileConfig();
       const dh = getActiveDH();
-      const mountY = getParam('arac_yukseklik', 12) / 10;
+      if (chassisGroup) chassisGroup.visible = cfg.hasChassis;
+      const chassisBtn = document.getElementById('toggleChassisBtn');
+      if (chassisBtn) chassisBtn.classList.toggle('hidden', !cfg.hasChassis);
+
+      const titleEl = document.getElementById('simCardTitle');
+      if (titleEl) titleEl.textContent = cfg.cardTitle;
+      const tagEl = document.getElementById('fkProfileTag');
+      if (tagEl) tagEl.textContent = cfg.kinematicType === '4bar' ? '4-Bar 1:1' : 'Seri Kol';
+
+      const t1 = state.jointAngles[1] || 0;
+      const t2 = state.jointAngles[2] || 0;
+      const t3 = state.jointAngles[3] || 0;
+      const t4 = state.jointAngles[4] || 0;
+      const gripperDeg = state.jointAngles[5] !== undefined ? state.jointAngles[5] : cfg.gripper.defaultDeg;
+
+      const dhParams = {
+        d1: parseNum(dh[0].d_mm, cfg.dh.d1),
+        a2: parseNum(dh[1].a_mm, cfg.dh.a2),
+        a3: parseNum(dh[2].a_mm, cfg.dh.a3),
+        a4: parseNum(dh[3].a_mm, cfg.dh.a4)
+      };
+      const fk = computeFK(t1, t2, t3, t4, dhParams);
+
+      const p0 = robotMmToScene(0, 0, 0);
+      const p1 = robotMmToScene(fk.T1.elements[12], fk.T1.elements[13], fk.T1.elements[14]);
+      const p2 = robotMmToScene(fk.T2.elements[12], fk.T2.elements[13], fk.T2.elements[14]);
+      const p3 = robotMmToScene(fk.T3.elements[12], fk.T3.elements[13], fk.T3.elements[14]);
+      const p4 = robotMmToScene(fk.x, fk.y, fk.z);
+
+      const baseAxisScene = robotDirToScene(0, 0, 1);
+      const pitchAxisScene = robotDirToScene(fk.T1.elements[8], fk.T1.elements[9], fk.T1.elements[10]);
+
+      const scale = cfg.id === 'arm2' ? 1.35 : 1.0;
       const jointMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.68, roughness: 0.24 });
       const capMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 });
       const pinMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.18 });
-      const linkColors = [0x64748b, 0x38bdf8, 0x6366f1, 0x22d3ee, 0xf59e0b];
+      const towerMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.58, roughness: 0.35 });
+      const baseRingMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.4 });
+      const servoMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.55, roughness: 0.4 });
+      const l1Mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.58, roughness: 0.26 });
+      const l2Mat = new THREE.MeshStandardMaterial({ color: 0x6366f1, metalness: 0.58, roughness: 0.26 });
+      const bar4Mat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 });
+      const crankMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, metalness: 0.68, roughness: 0.25 });
 
-      let T = new THREE.Matrix4().identity();
-      const originsRobot = [new THREE.Vector3(0, 0, 0)];
-      let gripperOpeningDeg = 30;
+      const th1Rad = THREE.MathUtils.degToRad(t1);
+      const radialDirScene = robotDirToScene(Math.cos(th1Rad), Math.sin(th1Rad), 0);
 
-      dh.forEach((j, idx) => {
-        const isEnd = String(j.tip).toLowerCase().includes('end');
-        const angle = state.jointAngles[j.eklem_no] !== undefined ? state.jointAngles[j.eklem_no] : parseNum(j.theta_varsayilan_deg, 0);
-        if (isEnd) gripperOpeningDeg = angle;
+      // 1. Base & Turret Tower (Profile-specific visuals)
+      if (cfg.id === 'arm3') {
+        // Desktop cylindrical base directly on Z=0 desk grid
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.62, 0.14, 32), baseRingMat);
+        foot.position.set(p0.x, p0.y + 0.07, p0.z);
+        armGroup.add(foot);
 
-        // Joint rotation axis is local Z of frame BEFORE applying Ti
-        const ePrev = T.elements;
-        const axisScene = robotDirToScene(ePrev[8], ePrev[9], ePrev[10]);
+        const accentRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.018, 12, 36), jointMat);
+        accentRing.rotation.x = Math.PI / 2;
+        accentRing.position.set(p0.x, p0.y + 0.145, p0.z);
+        armGroup.add(accentRing);
 
-        const thetaForDH = isEnd ? 0 : angle;
-        const Ti = makeDHMatrix(thetaForDH, parseNum(j.d_mm, 0), parseNum(j.a_mm, 0), parseNum(j.alpha_deg, 0));
-        T = new THREE.Matrix4().multiplyMatrices(T, Ti);
-        const pos = new THREE.Vector3(0, 0, 0).applyMatrix4(T);
-        originsRobot.push(pos);
+        // Organic tapered turret tower from base to shoulder (d1 = 122.6 mm)
+        const towerH = Math.max(0.4, p1.y - p0.y - 0.14);
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, towerH, 24), towerMat);
+        tower.position.set(p0.x, p0.y + 0.14 + towerH / 2, p0.z);
+        armGroup.add(tower);
 
-        const pPrev = robotToScene(originsRobot[idx]);
-        const pCurr = robotToScene(pos);
+        // Opposing dual MG995 servos on left/right sides of shoulder tower
+        [-1, 1].forEach(sideSign => {
+          const servoGrp = new THREE.Group();
+          servoGrp.position.copy(p1).addScaledVector(pitchAxisScene, sideSign * 0.24);
+          const basis = new THREE.Matrix4().makeBasis(radialDirScene, baseAxisScene, pitchAxisScene);
+          servoGrp.quaternion.setFromRotationMatrix(basis);
+          const sBox = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.22, 0.15), servoMat);
+          servoGrp.add(sBox);
+          armGroup.add(servoGrp);
+        });
+      } else if (cfg.id === 'arm2') {
+        // Heavy NEMA 17 + ORA-3 (80:1) cycloidal turret block on RC chassis
+        const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.24, 28), baseRingMat);
+        turretBase.position.set(p0.x, p0.y + 0.12, p0.z);
+        armGroup.add(turretBase);
 
-        // Draw Revolute Joint Cylinder aligned with exact rotation axis (skip redundant end-effector origin)
-        if (!isEnd) {
-          const jRadius = idx === 0 ? 0.18 : Math.max(0.11, 0.16 - idx * 0.015);
-          const jLen = idx === 0 ? 0.24 : Math.max(0.24, 0.34 - idx * 0.03);
-          armGroup.add(createRevoluteJointMesh(pPrev, axisScene, jRadius, jLen, jointMat, capMat, pinMat));
-        }
+        const towerH = Math.max(0.5, p1.y - p0.y - 0.24);
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.58, towerH, 0.58), towerMat);
+        tower.position.set(p0.x, p0.y + 0.24 + towerH / 2, p0.z);
+        tower.rotation.y = th1Rad;
+        armGroup.add(tower);
 
-        const mat = new THREE.MeshStandardMaterial({ color: linkColors[idx % linkColors.length], metalness: 0.58, roughness: 0.28 });
-        const cyl = createLinkCylinder(pPrev, pCurr, isEnd ? 0.055 : Math.max(0.065, 0.11 - idx * 0.012), mat);
-        if (cyl) armGroup.add(cyl);
-      });
+        // Dual NEMA 17 + reducer housings on both sides of shoulder
+        const statorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.72, roughness: 0.35 });
+        const copperRingMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.25 });
+        [-1, 1].forEach(sideSign => {
+          const nema = new THREE.Group();
+          nema.position.copy(p1).addScaledVector(pitchAxisScene, sideSign * 0.44);
+          const basis = new THREE.Matrix4().makeBasis(radialDirScene, baseAxisScene, pitchAxisScene);
+          nema.quaternion.setFromRotationMatrix(basis);
+          nema.add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.36), statorMat));
+          const reducer = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 24), copperRingMat);
+          reducer.rotation.x = Math.PI / 2;
+          reducer.position.z = -sideSign * 0.20;
+          nema.add(reducer);
+          armGroup.add(nema);
+        });
+      } else {
+        // Kol 1: Clean vertical column on chassis
+        const baseLink = createLinkCylinder(p0, p1, 0.11, towerMat);
+        if (baseLink) armGroup.add(baseLink);
+      }
 
-      const tipRobot = originsRobot[originsRobot.length - 1];
-      const tipScene = robotToScene(tipRobot);
+      // 2. Revolute Joint Cylinders aligned with exact DH rotation axes
+      armGroup.add(createRevoluteJointMesh(p0, baseAxisScene, 0.18 * scale, 0.22 * scale, jointMat, capMat, pinMat));
+      armGroup.add(createRevoluteJointMesh(p1, pitchAxisScene, 0.15 * scale, 0.34 * scale, jointMat, capMat, pinMat));
+      armGroup.add(createRevoluteJointMesh(p2, pitchAxisScene, 0.13 * scale, 0.30 * scale, jointMat, capMat, pinMat));
+      armGroup.add(createRevoluteJointMesh(p3, pitchAxisScene, 0.11 * scale, 0.26 * scale, jointMat, capMat, pinMat));
 
-      // Wrist-frame-locked Fixed Lower Hook + Pivoting Upper Jaw Gripper
-      armGroup.add(createHookJawGripper(tipScene, T, gripperOpeningDeg));
+      // 3. Main Links L1 (a2) and L2 (a3)
+      const cyl1 = createLinkCylinder(p1, p2, 0.092 * scale, l1Mat);
+      if (cyl1) armGroup.add(cyl1);
+      const cyl2 = createLinkCylinder(p2, p3, 0.080 * scale, l2Mat);
+      if (cyl2) armGroup.add(cyl2);
 
-      const tipMarker = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 14), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
-      tipMarker.position.copy(tipScene);
+      // 4. Physically Accurate Animated 4-Bar Parallelogram Linkage (Kol 3 & Kol 2)
+      if (cfg.kinematicType === '4bar' && cfg.crankMm > 0) {
+        const crankLen = cfg.crankMm;
+        const absForearmRad = THREE.MathUtils.degToRad(t2 + t3);
+        // Crank extends opposite to forearm L2 direction so C1->C2 stays strictly parallel to L1
+        const cDirR = -Math.cos(absForearmRad);
+        const cDirZ = -Math.sin(absForearmRad);
+        const dxMm = crankLen * cDirR * Math.cos(th1Rad);
+        const dyMm = crankLen * cDirR * Math.sin(th1Rad);
+        const dzMm = crankLen * cDirZ;
+
+        const lateralOffset = 0.17 * scale;
+        const p1Side = p1.clone().addScaledVector(pitchAxisScene, lateralOffset);
+        const p2Side = p2.clone().addScaledVector(pitchAxisScene, lateralOffset);
+        const c1 = robotMmToScene(fk.T1.elements[12] + dxMm, fk.T1.elements[13] + dyMm, fk.T1.elements[14] + dzMm)
+          .addScaledVector(pitchAxisScene, lateralOffset);
+        const c2 = robotMmToScene(fk.T2.elements[12] + dxMm, fk.T2.elements[13] + dyMm, fk.T2.elements[14] + dzMm)
+          .addScaledVector(pitchAxisScene, lateralOffset);
+
+        const crankBar = createLinkCylinder(p1Side, c1, 0.036 * scale, crankMat);
+        const elbowLug = createLinkCylinder(p2Side, c2, 0.036 * scale, crankMat);
+        const couplerRod = createLinkCylinder(c1, c2, 0.028 * scale, bar4Mat);
+        if (crankBar) armGroup.add(crankBar);
+        if (elbowLug) armGroup.add(elbowLug);
+        if (couplerRod) armGroup.add(couplerRod);
+
+        [c1, c2].forEach(pt => {
+          armGroup.add(createRevoluteJointMesh(pt, pitchAxisScene, 0.048 * scale, 0.08 * scale, crankMat, capMat, pinMat));
+        });
+      }
+
+      // 5. Wrist + Fixed Lower Jaw (a4, zero vertical offset to TCP) + Independent Pivoting Upper Jaw
+      armGroup.add(createFixedLowerPivotingUpperGripper(p3, p4, fk.T04, gripperDeg, scale));
+
+      // TCP Marker & Vertical Drop Line
+      const tipMarker = new THREE.Mesh(new THREE.SphereGeometry(0.048 * scale, 14, 14), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+      tipMarker.position.copy(p4);
       armGroup.add(tipMarker);
 
-      const dropGeo = new THREE.BufferGeometry().setFromPoints([tipScene, new THREE.Vector3(tipScene.x, 0.01, tipScene.z)]);
+      const dropGeo = new THREE.BufferGeometry().setFromPoints([p4, new THREE.Vector3(p4.x, 0.01, p4.z)]);
       const dropLine = new THREE.Line(dropGeo, new THREE.LineDashedMaterial({ color: 0x34d399, dashSize: 0.1, gapSize: 0.08 }));
       dropLine.computeLineDistances();
       armGroup.add(dropLine);
 
-      const xMm = Math.round(tipRobot.x * 100);
-      const yMm = Math.round(tipRobot.y * 100);
-      const zMm = Math.round((tipRobot.z + mountY) * 100);
-      const rMm = Math.round(Math.hypot(xMm, yMm));
-      state.lastFk = { x: xMm, y: yMm, z: zMm, r: rMm };
+      state.lastFk = { x: fk.x, y: fk.y, z: fk.z, r: fk.r, pitch: fk.pitch };
+      document.getElementById('fkX').textContent = fk.x.toFixed(1);
+      document.getElementById('fkY').textContent = fk.y.toFixed(1);
+      document.getElementById('fkZ').textContent = fk.z.toFixed(1);
+      document.getElementById('fkR').textContent = fk.r.toFixed(1);
+      const fkPitchEl = document.getElementById('fkPitch');
+      if (fkPitchEl) fkPitchEl.textContent = `${fk.pitch.toFixed(1)}°`;
 
-      document.getElementById('fkX').textContent = xMm;
-      document.getElementById('fkY').textContent = yMm;
-      document.getElementById('fkZ').textContent = zMm;
-      document.getElementById('fkR').textContent = rMm;
-
-      updateKinematicsTelemetry(T, xMm, yMm, zMm, rMm);
+      updateKinematicsTelemetry(fk.T04, fk.x, fk.y, fk.z, fk.r);
     }
 
-    function solveInverseKinematics(targetX, targetY, targetZ, pitchDeg) {
+    // ========================
+    // ANALYTICAL INVERSE KINEMATICS (MM4015 — LOWER JAW TCP)
+    // ========================
+    function solveInverseKinematics(targetX, targetY, targetZ, pitchDeg, config = state.ikConfig) {
+      const cfg = getProfileConfig();
       const dh = getActiveDH();
-      if (dh.length < 4) return { ok: false, reason: 'Missing DH parameters.' };
-      const j1 = dh[0], j2 = dh[1], j3 = dh[2], j4 = dh[3], j5 = dh[4];
-      const mountMm = getParam('arac_yukseklik', 12) * 10;
-      const d1 = parseNum(j1.d_mm, 60);
-      const L2 = parseNum(j2.a_mm, 120);
-      const L3 = parseNum(j3.a_mm, 110);
-      const L4 = parseNum(j4.a_mm, 60) + (j5 ? parseNum(j5.a_mm, 50) : 0);
+      if (dh.length < 4) return { ok: false, reason: 'Eksik DH parametreleri.' };
 
-      const lim = [
-        [parseNum(j1.theta_min_deg, -90), parseNum(j1.theta_max_deg, 90)],
-        [parseNum(j2.theta_min_deg, 0), parseNum(j2.theta_max_deg, 180)],
-        [parseNum(j3.theta_min_deg, -135), parseNum(j3.theta_max_deg, 135)],
-        [parseNum(j4.theta_min_deg, -90), parseNum(j4.theta_max_deg, 90)]
-      ];
-      const inLim = (v, i) => v >= lim[i][0] - 0.5 && v <= lim[i][1] + 0.5;
-      const zShoulder = targetZ - (mountMm + d1);
-      const rMag = Math.hypot(targetX, targetY);
+      const d1 = parseNum(dh[0].d_mm, cfg.dh.d1);
+      const a2 = parseNum(dh[1].a_mm, cfg.dh.a2);
+      const a3 = parseNum(dh[2].a_mm, cfg.dh.a3);
+      const a4 = parseNum(dh[3].a_mm, cfg.dh.a4);
+
+      const r = Math.hypot(targetX, targetY);
+      const th1Deg = r < 1e-4
+        ? (state.jointAngles[1] || 0)
+        : THREE.MathUtils.radToDeg(Math.atan2(targetY, targetX));
+
       const phiRad = THREE.MathUtils.degToRad(pitchDeg);
+      const rw = r - a4 * Math.cos(phiRad);
+      const zw = (targetZ - d1) - a4 * Math.sin(phiRad);
 
-      const baseBranches = rMag < 1e-4
-        ? [{ th1Deg: state.jointAngles[1] || 0, rSigned: 0 }]
-        : [
-            { th1Deg: THREE.MathUtils.radToDeg(Math.atan2(targetY, targetX)), rSigned: rMag },
-            { th1Deg: THREE.MathUtils.radToDeg(Math.atan2(-targetY, -targetX)), rSigned: -rMag }
-          ];
-
-      let foundGeometric = false;
-      for (const branch of baseBranches) {
-        if (!inLim(branch.th1Deg, 0)) continue;
-        const rw = branch.rSigned - L4 * Math.cos(phiRad);
-        const zw = zShoulder - L4 * Math.sin(phiRad);
-        const cos3 = (rw * rw + zw * zw - L2 * L2 - L3 * L3) / (2 * L2 * L3);
-        if (cos3 < -1.0001 || cos3 > 1.0001) continue;
-        foundGeometric = true;
-        const acos3 = Math.acos(clamp(cos3, -1, 1));
-        for (const th3Rad of [-acos3, acos3]) {
-          const th2Rad = Math.atan2(zw, rw) - Math.atan2(L3 * Math.sin(th3Rad), L2 + L3 * Math.cos(th3Rad));
-          const th4Rad = phiRad - th2Rad - th3Rad;
-          const th2 = THREE.MathUtils.radToDeg(th2Rad);
-          const th3 = THREE.MathUtils.radToDeg(th3Rad);
-          const th4 = THREE.MathUtils.radToDeg(th4Rad);
-          if (inLim(th2, 1) && inLim(th3, 2) && inLim(th4, 3)) {
-            return {
-              ok: true,
-              nearSing: Math.abs(Math.sin(th3Rad)) < 0.14 || rMag < 25,
-              angles: {
-                1: clamp(branch.th1Deg, lim[0][0], lim[0][1]),
-                2: clamp(th2, lim[1][0], lim[1][1]),
-                3: clamp(th3, lim[2][0], lim[2][1]),
-                4: clamp(th4, lim[3][0], lim[3][1])
-              }
-            };
-          }
-        }
+      const D = (rw * rw + zw * zw - a2 * a2 - a3 * a3) / (2 * a2 * a3);
+      if (Math.abs(D) > 1.0 + 1e-7) {
+        const distW = Math.hypot(rw, zw);
+        return {
+          ok: false,
+          outOfWorkspace: true,
+          reason: `Çalışma Uzayı Dışında! (|D|=${Math.abs(D).toFixed(3)} > 1; bilek mesafesi ${distW.toFixed(1)} mm, aralık [${Math.abs(a2 - a3).toFixed(1)}, ${(a2 + a3).toFixed(1)}] mm).`
+        };
       }
+
+      const Dclamped = clamp(D, -1, 1);
+      const s3Mag = Math.sqrt(Math.max(0, 1 - Dclamped * Dclamped));
+      // Elbow-Up: s3 = -sqrt(1 - D^2) ; Elbow-Down: s3 = +sqrt(1 - D^2)
+      const s3 = config === 'down' ? s3Mag : -s3Mag;
+
+      const th3Rad = Math.atan2(s3, Dclamped);
+      const th2Rad = Math.atan2(zw, rw) - Math.atan2(a3 * Math.sin(th3Rad), a2 + a3 * Math.cos(th3Rad));
+      const th4Rad = phiRad - (th2Rad + th3Rad);
+
+      const th2Deg = THREE.MathUtils.radToDeg(th2Rad);
+      const th3Deg = THREE.MathUtils.radToDeg(th3Rad);
+      const th4Deg = THREE.MathUtils.radToDeg(th4Rad);
+
+      // Verify with Forward Kinematics
+      const fkCheck = computeFK(th1Deg, th2Deg, th3Deg, th4Deg, { d1, a2, a3, a4 });
+      const errMm = Math.hypot(fkCheck.x - targetX, fkCheck.y - targetY, fkCheck.z - targetZ);
+
+      // Check joint & 4-bar collision guard limits
+      const limitViolations = [];
+      const jLims = [
+        [1, 'θ₁ Taban', th1Deg, parseNum(dh[0].theta_min_deg, -90), parseNum(dh[0].theta_max_deg, 90)],
+        [2, 'θ₂ Omuz',  th2Deg, parseNum(dh[1].theta_min_deg, 0),   parseNum(dh[1].theta_max_deg, 180)],
+        [3, 'θ₃ Dirsek (4-Bar Guard)', th3Deg, cfg.th3Guard.min, cfg.th3Guard.max],
+        [4, 'θ₄ Bilek', th4Deg, parseNum(dh[3].theta_min_deg, -90), parseNum(dh[3].theta_max_deg, 90)]
+      ];
+      jLims.forEach(([, lbl, val, mn, mx]) => {
+        if (val < mn - 0.05 || val > mx + 0.05) {
+          limitViolations.push(`${lbl}=${val.toFixed(1)}° ∉ [${mn}°, ${mx}°]`);
+        }
+      });
+
+      // Check motor servo limits (keeping M5 upper jaw untouched!)
+      const candidateAngles = { 1: th1Deg, 2: th2Deg, 3: th3Deg, 4: th4Deg, 5: state.jointAngles[5] };
+      const motorRes = jointToMotorAngles(candidateAngles);
+      motorRes.violations.forEach(v => limitViolations.push(v));
+
+      const nearSing = Math.abs(Math.sin(th3Rad)) < 0.05 || r < 1e-4;
+
+      if (limitViolations.length > 0) {
+        return {
+          ok: false,
+          limitExceeded: true,
+          angles: { 1: th1Deg, 2: th2Deg, 3: th3Deg, 4: th4Deg },
+          motors: motorRes.raw,
+          errMm,
+          reason: `Limit Aşımı (Arduino engellendi): ${limitViolations.join(' • ')}`
+        };
+      }
+
       return {
-        ok: false,
-        reason: foundGeometric
-          ? 'Out of Reach / Joint Limit Exceeded (try adjusting Pitch angle).'
-          : `Out of Reach / Singularity (target ${Math.round(Math.hypot(rMag, zShoulder))} mm vs max ${Math.round(L2 + L3 + L4)} mm).`
+        ok: true,
+        nearSing,
+        errMm,
+        angles: { 1: th1Deg, 2: th2Deg, 3: th3Deg, 4: th4Deg },
+        motors: motorRes.clamped
       };
     }
 
+    function startCubicSimTrajectory(targetAnglesObj, durationMs = state.trajDurationMs, includeGripper = false) {
+      toggleAnimation(false);
+      const from = {
+        1: state.jointAngles[1] || 0,
+        2: state.jointAngles[2] || 0,
+        3: state.jointAngles[3] || 0,
+        4: state.jointAngles[4] || 0,
+        5: state.jointAngles[5] || 0
+      };
+      const to = {
+        1: targetAnglesObj[1] !== undefined ? targetAnglesObj[1] : from[1],
+        2: targetAnglesObj[2] !== undefined ? targetAnglesObj[2] : from[2],
+        3: targetAnglesObj[3] !== undefined ? targetAnglesObj[3] : from[3],
+        4: targetAnglesObj[4] !== undefined ? targetAnglesObj[4] : from[4],
+        5: includeGripper && targetAnglesObj[5] !== undefined ? targetAnglesObj[5] : from[5]
+      };
+      state.ikAnim = {
+        startTime: performance.now(),
+        duration: clamp(durationMs, 100, 15000),
+        from,
+        to,
+        includeGripper
+      };
+      updatePoseButtons();
+    }
+
     function runIKTarget() {
-      const tx = parseNum(document.getElementById('ikXInput').value, 220);
-      const ty = parseNum(document.getElementById('ikYInput').value, 80);
-      const tz = parseNum(document.getElementById('ikZInput').value, 250);
+      const tx = parseNum(document.getElementById('ikXInput').value, 200);
+      const ty = parseNum(document.getElementById('ikYInput').value, 0);
+      const tz = parseNum(document.getElementById('ikZInput').value, 140);
       const pitch = parseNum(document.getElementById('ikPitchInput').value, 0);
 
       if (ikTargetMesh) {
-        ikTargetMesh.position.set(tx / 100, tz / 100, -ty / 100);
+        ikTargetMesh.position.copy(robotMmToScene(tx, ty, tz));
         ikTargetMesh.visible = true;
       }
 
-      const res = solveInverseKinematics(tx, ty, tz, pitch);
+      const res = solveInverseKinematics(tx, ty, tz, pitch, state.ikConfig);
       const box = document.getElementById('ikResultBox');
       if (!res.ok) {
         if (ikTargetMesh) ikTargetMesh.material.color.setHex(0xf43f5e);
-        box.className = 'rounded-xl p-2.5 text-xs border bg-rose-500/15 border-rose-500/40 text-rose-200 font-mono';
+        box.className = 'rounded-xl p-2.5 text-xs border bg-rose-500/15 border-rose-500/45 text-rose-200 font-mono leading-relaxed';
         box.textContent = res.reason;
-        showToast('Target is out of reach or exceeds joint limits.');
+        showToast('Hedef çalışma uzayı dışında veya servo limiti aşıldı.');
         return;
       }
 
       if (ikTargetMesh) ikTargetMesh.material.color.setHex(0xe879f9);
-      toggleAnimation(false);
       state.activePose = null;
-      state.ikAnim = {
-        startTime: performance.now(),
-        duration: 700,
-        from: { 1: state.jointAngles[1] || 0, 2: state.jointAngles[2] || 0, 3: state.jointAngles[3] || 0, 4: state.jointAngles[4] || 0 },
-        to: res.angles
-      };
-      updatePoseButtons();
+      // IK strictly moves joints 1..4 and preserves Joint 5 (Upper Jaw)!
+      startCubicSimTrajectory(res.angles, state.trajDurationMs, false);
+
+      // If Arduino is connected, automatically dispatch cubic trajectory command
+      if (state.serial.connected) {
+        const m = res.motors;
+        sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},${Math.round(state.trajDurationMs)}`);
+      }
+
       const a = res.angles;
-      box.className = 'rounded-xl p-2.5 text-xs border font-mono ' + (res.nearSing
+      const m = res.motors;
+      box.className = 'rounded-xl p-2.5 text-xs border font-mono leading-relaxed ' + (res.nearSing
         ? 'bg-amber-500/15 border-amber-500/40 text-amber-200'
         : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200');
-      box.textContent = `Solved: θ1=${a[1].toFixed(1)}° | θ2=${a[2].toFixed(1)}° | θ3=${a[3].toFixed(1)}° | θ4=${a[4].toFixed(1)}°${res.nearSing ? ' • Near Singularity!' : ''}`;
+      box.innerHTML = `
+        <div>θ: [${a[1].toFixed(1)}°, ${a[2].toFixed(1)}°, ${a[3].toFixed(1)}°, ${a[4].toFixed(1)}°] • Δerr=${res.errMm.toFixed(4)} mm</div>
+        <div class="text-[11px] opacity-90 mt-0.5">M: [${m[1].toFixed(1)}°, ${m[2].toFixed(1)}°, ${m[3].toFixed(1)}°, ${m[4].toFixed(1)}°, M5=${m[5].toFixed(1)}°]${res.nearSing ? ' • ⚠ Tekil Nokta Yakını!' : ''}</div>
+      `;
     }
 
     function animate3D() {
@@ -1863,26 +2753,24 @@
       }
 
       if (state.ikAnim) {
-        const t = clamp((performance.now() - state.ikAnim.startTime) / state.ikAnim.duration, 0, 1);
-        const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-        [1, 2, 3, 4].forEach(id => {
-          state.jointAngles[id] = state.ikAnim.from[id] + (state.ikAnim.to[id] - state.ikAnim.from[id]) * ease;
+        // Ders Notu 6 — Denklem 6.13 Cubic Polynomial: s(u) = 3u^2 - 2u^3
+        const u = clamp((performance.now() - state.ikAnim.startTime) / state.ikAnim.duration, 0, 1);
+        const s = 3 * u * u - 2 * u * u * u;
+        const ids = state.ikAnim.includeGripper ? [1, 2, 3, 4, 5] : [1, 2, 3, 4];
+        ids.forEach(id => {
+          state.jointAngles[id] = state.ikAnim.from[id] + (state.ikAnim.to[id] - state.ikAnim.from[id]) * s;
         });
         updateJointDisplays();
         updateArm3D();
-        if (t >= 1) { state.ikAnim = null; updatePoseButtons(); }
+        if (u >= 1) { state.ikAnim = null; updatePoseButtons(); }
       } else if (state.isAnimating) {
-        state.animPhase += 0.025;
-        const dh = getActiveDH();
-        dh.forEach(j => {
-          const min = parseNum(j.theta_min_deg, -90), max = parseNum(j.theta_max_deg, 90);
-          const mid = (min + max) / 2, amp = (max - min) * 0.35;
-          if (j.eklem_no === 1) state.jointAngles[1] = mid + Math.sin(state.animPhase * 0.9) * amp;
-          if (j.eklem_no === 2) state.jointAngles[2] = 65 + Math.sin(state.animPhase * 1.1) * 35;
-          if (j.eklem_no === 3) state.jointAngles[3] = -40 + Math.cos(state.animPhase * 1.3) * 45;
-          if (j.eklem_no === 4) state.jointAngles[4] = Math.sin(state.animPhase * 1.5) * 40;
-          if (j.eklem_no === 5) state.jointAngles[5] = 45 + Math.sin(state.animPhase * 2.2) * 35;
-        });
+        state.animPhase += 0.024;
+        const cfg = getProfileConfig();
+        state.jointAngles[1] = Math.sin(state.animPhase * 0.85) * 55;
+        state.jointAngles[2] = 70 + Math.sin(state.animPhase * 1.1) * 32;
+        state.jointAngles[3] = clamp(-65 + Math.cos(state.animPhase * 1.25) * 38, cfg.th3Guard.min + 5, cfg.th3Guard.max - 5);
+        state.jointAngles[4] = Math.sin(state.animPhase * 1.45) * 35;
+        state.jointAngles[5] = 40 + Math.sin(state.animPhase * 2.1) * 28;
         updateJointDisplays();
         updateArm3D();
       }
@@ -1895,6 +2783,162 @@
       if (state.isAnimating) { state.activePose = null; state.ikAnim = null; }
       document.getElementById('animBtnLabel').textContent = state.isAnimating ? 'Stop Animation' : 'Demo Animation';
       updatePoseButtons();
+    }
+
+    // ========================
+    // WEB SERIAL API (CHROME / EDGE) <-> ARDUINO UNO
+    // ========================
+    function appendSerialLog(dir, text) {
+      const out = document.getElementById('serialLogOutput');
+      if (!out) return;
+      const now = new Date();
+      const ts = now.toTimeString().slice(0, 8);
+      const cls = dir === 'TX' ? 'text-sky-300' : dir === 'RX' ? 'text-emerald-300' : dir === 'ERR' ? 'text-rose-400' : 'text-slate-400';
+      const prefix = dir === 'TX' ? '→' : dir === 'RX' ? '←' : '•';
+      const line = document.createElement('div');
+      line.className = cls;
+      line.textContent = `[${ts}] ${prefix} ${text}`;
+      out.appendChild(line);
+      while (out.children.length > 80) out.removeChild(out.firstChild);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function updateSerialUI() {
+      const badge = document.getElementById('serialStatusBadge');
+      const dot = document.getElementById('serialStatusDot');
+      const txt = document.getElementById('serialStatusText');
+      const lbl = document.getElementById('serialConnectLabel');
+      if (!badge) return;
+      if (state.serial.connected) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        txt.textContent = 'Bağlı (115200)';
+        lbl.textContent = 'Bağlantıyı Kes';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        txt.textContent = 'Bağlı Değil';
+        lbl.textContent = "Arduino'ya Bağlan";
+      }
+    }
+
+    async function connectDisconnectSerial() {
+      if (state.serial.connected) {
+        await disconnectSerial();
+        return;
+      }
+      if (!('serial' in navigator)) {
+        appendSerialLog('ERR', 'Tarayıcınız Web Serial API desteklemiyor. Chrome veya Edge kullanın.');
+        showToast('Web Serial yalnızca masaüstü Chrome / Edge tarayıcılarında desteklenir.');
+        return;
+      }
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        state.serial.port = port;
+        state.serial.writer = port.writable.getWriter();
+        state.serial.connected = true;
+        updateSerialUI();
+        appendSerialLog('INFO', 'Arduino Uno bağlantısı kuruldu (115200 baud).');
+        showToast('Arduino Uno bağlandı.');
+        readSerialLoop(port);
+      } catch (err) {
+        appendSerialLog('ERR', `Bağlantı iptal edildi veya hata: ${err.message || err}`);
+      }
+    }
+
+    async function disconnectSerial() {
+      state.serial.connected = false;
+      try { if (state.serial.reader) { await state.serial.reader.cancel(); state.serial.reader.releaseLock(); } } catch (e) {}
+      try { if (state.serial.writer) { state.serial.writer.releaseLock(); } } catch (e) {}
+      try { if (state.serial.port) { await state.serial.port.close(); } } catch (e) {}
+      state.serial.port = null;
+      state.serial.reader = null;
+      state.serial.writer = null;
+      updateSerialUI();
+      appendSerialLog('INFO', 'Seri port bağlantısı kapatıldı.');
+      showToast('Arduino bağlantısı kesildi.');
+    }
+
+    async function readSerialLoop(port) {
+      const decoder = new TextDecoder();
+      try {
+        const reader = port.readable.getReader();
+        state.serial.reader = reader;
+        while (state.serial.connected) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            state.serial.rxBuffer += decoder.decode(value, { stream: true });
+            const lines = state.serial.rxBuffer.split('\n');
+            state.serial.rxBuffer = lines.pop() || '';
+            lines.forEach(l => {
+              const clean = l.trim();
+              if (clean) appendSerialLog('RX', clean);
+            });
+          }
+        }
+      } catch (err) {
+        if (state.serial.connected) appendSerialLog('ERR', `Okuma hatası: ${err.message || err}`);
+      }
+    }
+
+    async function sendSerialCommand(cmd) {
+      appendSerialLog('TX', cmd);
+      if (!state.serial.connected || !state.serial.writer) return false;
+      try {
+        const data = new TextEncoder().encode(cmd + '\n');
+        await state.serial.writer.write(data);
+        return true;
+      } catch (err) {
+        appendSerialLog('ERR', `Gönderim hatası: ${err.message || err}`);
+        return false;
+      }
+    }
+
+    function sendCurrentCubicToArduino() {
+      const mRes = jointToMotorAngles(state.jointAngles);
+      if (!mRes.ok) {
+        showToast(`Servo limiti aşıldı, gönderim engellendi: ${mRes.violations[0]}`);
+        appendSerialLog('ERR', `Limit aşımı: ${mRes.violations.join(', ')}`);
+        return;
+      }
+      const m = mRes.clamped;
+      const cmd = `M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},${Math.round(state.trajDurationMs)}`;
+      sendSerialCommand(cmd);
+      if (!state.serial.connected) {
+        showToast('Arduino bağlı değil — komut seri konsola yazıldı.');
+      }
+    }
+
+    function maybeLiveSyncHardware() {
+      if (!state.liveSync || !state.serial.connected) return;
+      const now = performance.now();
+      if (now - state.serial.lastLiveSendMs < 90) return;
+      state.serial.lastLiveSendMs = now;
+      const mRes = jointToMotorAngles(state.jointAngles);
+      if (!mRes.ok) return;
+      const m = mRes.clamped;
+      sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},120`);
+    }
+
+    function copyTextToClipboard(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} panoya kopyalandı.`)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(`${label} panoya kopyalandı.`); } catch (e) { showToast('Kopyalama başarısız.'); }
+      document.body.removeChild(ta);
     }
 
     // ========================
@@ -2478,8 +3522,11 @@
     function renderAll() {
       renderKPIs();
       renderJointSliders();
+      renderIKPresets();
+      renderCalibrationDrawer();
       renderDHTable();
       updatePoseButtons();
+      updateJointDisplays();
       buildChassis3D();
       buildWorkspace3D();
       updateArm3D();
@@ -2556,56 +3603,186 @@
 
       document.getElementById('toggleAnimBtn').addEventListener('click', () => toggleAnimation());
 
-      document.getElementById('poseDefaultBtn').addEventListener('click', () => {
-        toggleAnimation(false); state.ikAnim = null;
+      // Robot Profile Selector
+      document.getElementById('armProfileSelect').addEventListener('change', e => selectArmProfile(e.target.value));
+
+      // Pose buttons (Cubic trajectory preview + hardware sync if connected)
+      const applyPose = (poseKey) => {
+        const cfg = getProfileConfig();
+        const target = cfg.poses[poseKey] || cfg.poses.default;
         if (ikTargetMesh) ikTargetMesh.visible = false;
-        (state.data.kinematik_dh || []).forEach(j => { state.jointAngles[Number(j.eklem_no)] = parseNum(j.theta_varsayilan_deg, 0); });
-        state.activePose = 'default';
-        updatePoseButtons(); updateJointDisplays(); updateArm3D();
+        state.activePose = poseKey;
+        startCubicSimTrajectory(target, state.trajDurationMs, true);
+        if (state.serial.connected) {
+          if (poseKey === 'folded') sendSerialCommand('PARK');
+          else {
+            const mRes = jointToMotorAngles(target);
+            if (mRes.ok) {
+              const m = mRes.clamped;
+              sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},${Math.round(state.trajDurationMs)}`);
+            }
+          }
+        }
+      };
+
+      document.getElementById('poseDefaultBtn').addEventListener('click', () => applyPose('default'));
+      document.getElementById('poseHorizontalBtn').addEventListener('click', () => applyPose('horizontal'));
+      document.getElementById('poseFoldedBtn').addEventListener('click', () => applyPose('folded'));
+
+      // Montaj Sıfır 90° Modal (in-page, sandbox-safe)
+      const zeroModal = document.getElementById('zeroConfirmModal');
+      const openZeroModal = () => { zeroModal.classList.remove('hidden'); zeroModal.classList.add('flex'); };
+      const closeZeroModal = () => { zeroModal.classList.add('hidden'); zeroModal.classList.remove('flex'); };
+      document.getElementById('poseAssembly90Btn').addEventListener('click', openZeroModal);
+      document.getElementById('calAssembly90Btn').addEventListener('click', openZeroModal);
+      document.getElementById('cancelZeroModalBtn').addEventListener('click', closeZeroModal);
+      document.getElementById('confirmZeroModalBtn').addEventListener('click', () => {
+        closeZeroModal();
+        const target90 = motor90ToJointAngles();
+        if (ikTargetMesh) ikTargetMesh.visible = false;
+        state.activePose = 'assembly90';
+        startCubicSimTrajectory(target90, state.trajDurationMs, true);
+        sendSerialCommand('ZERO');
+        showToast('Montaj Sıfır Konumu (90°) uygulandı.');
       });
 
-      document.getElementById('poseHorizontalBtn').addEventListener('click', () => {
-        toggleAnimation(false); state.ikAnim = null;
-        if (ikTargetMesh) ikTargetMesh.visible = false;
-        state.jointAngles[1] = 0; state.jointAngles[2] = 0; state.jointAngles[3] = 0; state.jointAngles[4] = 0; state.jointAngles[5] = 45;
-        state.activePose = 'horizontal';
-        updatePoseButtons(); updateJointDisplays(); updateArm3D();
+      // Gripper Open / Close Quick Buttons
+      document.getElementById('gripperOpenBtn').addEventListener('click', () => {
+        const cfg = getProfileConfig();
+        state.jointAngles[5] = cfg.gripper.openDeg;
+        updateJointDisplays(); updateArm3D();
+        sendSerialCommand(`S,5,${cfg.gripper.openDeg.toFixed(1)}`);
+      });
+      document.getElementById('gripperCloseBtn').addEventListener('click', () => {
+        const cfg = getProfileConfig();
+        state.jointAngles[5] = cfg.gripper.closeDeg;
+        updateJointDisplays(); updateArm3D();
+        sendSerialCommand(`S,5,${cfg.gripper.closeDeg.toFixed(1)}`);
       });
 
-      document.getElementById('poseFoldedBtn').addEventListener('click', () => {
-        toggleAnimation(false); state.ikAnim = null;
-        if (ikTargetMesh) ikTargetMesh.visible = false;
-        state.jointAngles[1] = 0; state.jointAngles[2] = 125; state.jointAngles[3] = -125; state.jointAngles[4] = -70; state.jointAngles[5] = 10;
-        state.activePose = 'folded';
-        updatePoseButtons(); updateJointDisplays(); updateArm3D();
-      });
+      // IK Configuration Toggle (Elbow-Up / Elbow-Down)
+      const updateIkCfgBtns = () => {
+        const up = document.getElementById('ikCfgUpBtn');
+        const dn = document.getElementById('ikCfgDownBtn');
+        const activeCls = 'px-2 py-1.5 rounded-lg font-semibold border bg-sky-500/20 text-sky-200 border-sky-400/50 transition';
+        const idleCls = 'px-2 py-1.5 rounded-lg font-medium border bg-slate-900 text-slate-400 border-slate-700 hover:text-slate-200 transition';
+        up.className = state.ikConfig === 'up' ? activeCls : idleCls;
+        dn.className = state.ikConfig === 'down' ? activeCls : idleCls;
+      };
+      document.getElementById('ikCfgUpBtn').addEventListener('click', () => { state.ikConfig = 'up'; updateIkCfgBtns(); });
+      document.getElementById('ikCfgDownBtn').addEventListener('click', () => { state.ikConfig = 'down'; updateIkCfgBtns(); });
 
       document.getElementById('ikSolveBtn').addEventListener('click', runIKTarget);
       document.getElementById('ikFillCurrentBtn').addEventListener('click', () => {
-        document.getElementById('ikXInput').value = state.lastFk.x;
-        document.getElementById('ikYInput').value = state.lastFk.y;
-        document.getElementById('ikZInput').value = state.lastFk.z;
-        const curPitch = Math.round((state.jointAngles[2] || 0) + (state.jointAngles[3] || 0) + (state.jointAngles[4] || 0));
-        document.getElementById('ikPitchInput').value = clamp(curPitch, -90, 90);
+        document.getElementById('ikXInput').value = Number(state.lastFk.x.toFixed(1));
+        document.getElementById('ikYInput').value = Number(state.lastFk.y.toFixed(1));
+        document.getElementById('ikZInput').value = Number(state.lastFk.z.toFixed(1));
+        document.getElementById('ikPitchInput').value = Number(state.lastFk.pitch.toFixed(1));
       });
 
-      document.querySelectorAll('.ik-preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [x, y, z, p] = btn.getAttribute('data-ik-preset').split(',').map(Number);
-          document.getElementById('ikXInput').value = x;
-          document.getElementById('ikYInput').value = y;
-          document.getElementById('ikZInput').value = z;
-          document.getElementById('ikPitchInput').value = p;
-          runIKTarget();
+      // Hardware Control Strip Events
+      document.getElementById('serialConnectBtn').addEventListener('click', connectDisconnectSerial);
+      document.getElementById('trajDurationInput').addEventListener('input', e => {
+        state.trajDurationMs = clamp(parseNum(e.target.value, 1500), 500, 4000);
+        document.getElementById('trajDurationLabel').textContent = `${(state.trajDurationMs / 1000).toFixed(1)}s`;
+        const ov = ensureProfileOverride();
+        ov.defaultDurationMs = state.trajDurationMs;
+        saveCalibrations();
+      });
+      document.getElementById('liveSyncToggle').addEventListener('change', e => {
+        state.liveSync = e.target.checked;
+        if (state.liveSync && !state.serial.connected) {
+          showToast('Canlı Takip açıldı (Arduino bağlandığında aktif olur).');
+        }
+      });
+      document.getElementById('hwSendCubicBtn').addEventListener('click', sendCurrentCubicToArduino);
+      document.getElementById('hwParkBtn').addEventListener('click', () => applyPose('folded'));
+      document.getElementById('hwStatusBtn').addEventListener('click', () => sendSerialCommand('STATUS'));
+      document.getElementById('hwStopBtn').addEventListener('click', () => {
+        toggleAnimation(false);
+        state.ikAnim = null;
+        updatePoseButtons();
+        sendSerialCommand('STOP');
+        showToast('ACİL DURDUR (STOP) gönderildi.');
+      });
+      document.getElementById('toggleSerialLogBtn').addEventListener('click', () => {
+        document.getElementById('serialLogPanel').classList.toggle('hidden');
+      });
+      document.getElementById('clearSerialLogBtn').addEventListener('click', () => {
+        document.getElementById('serialLogOutput').innerHTML = '';
+      });
+
+      // Collapsible Drawers
+      document.getElementById('calDrawerToggle').addEventListener('click', () => {
+        const body = document.getElementById('calDrawerBody');
+        const chev = document.getElementById('calDrawerChevron');
+        body.classList.toggle('hidden');
+        chev.classList.toggle('rotate-180');
+      });
+      document.getElementById('kinDrawerToggle').addEventListener('click', () => {
+        const body = document.getElementById('kinDrawerBody');
+        const chev = document.getElementById('kinDrawerChevron');
+        body.classList.toggle('hidden');
+        chev.classList.toggle('rotate-180');
+      });
+
+      // Calibration Geometry Inputs
+      const bindCalGeom = (id, applyFn) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          const ov = ensureProfileOverride();
+          applyFn(ov, parseNum(el.value, 0));
+          saveCalibrations();
+          renderKPIs();
+          renderJointSliders();
+          renderDHTable();
+          buildWorkspace3D();
+          updateArm3D();
+          updateJointDisplays();
         });
+      };
+      bindCalGeom('calD1', (ov, v) => { ov.dh.d1 = clamp(v, 10, 500); });
+      bindCalGeom('calA2', (ov, v) => { ov.dh.a2 = clamp(v, 20, 600); });
+      bindCalGeom('calA3', (ov, v) => { ov.dh.a3 = clamp(v, 20, 600); });
+      bindCalGeom('calA4', (ov, v) => { ov.dh.a4 = clamp(v, 10, 400); });
+      bindCalGeom('calTh3Min', (ov, v) => { ov.th3Guard.min = clamp(v, -175, 0); });
+      bindCalGeom('calTh3Max', (ov, v) => { ov.th3Guard.max = clamp(v, -10, 175); });
+      bindCalGeom('calGripOpen', (ov, v) => { ov.gripper.openDeg = clamp(v, 0, 180); });
+      bindCalGeom('calGripClose', (ov, v) => { ov.gripper.closeDeg = clamp(v, 0, 180); });
+
+      document.getElementById('calResetBtn').addEventListener('click', () => {
+        delete state.calibrations[state.activeProfile];
+        saveCalibrations();
+        initDefaultsFromData(false);
+        renderAll();
+        showToast('Profil kalibrasyonu varsayılana sıfırlandı.');
+      });
+      document.getElementById('calCopyJsonBtn').addEventListener('click', () => {
+        const cfg = getProfileConfig();
+        const payload = { profile: cfg.id, dh: cfg.dh, th3Guard: cfg.th3Guard, motors: cfg.motors, gripper: cfg.gripper, defaultDurationMs: cfg.defaultDurationMs };
+        copyTextToClipboard(JSON.stringify(payload, null, 2), 'Kalibrasyon JSON');
+      });
+      document.getElementById('calCopyCsvBtn').addEventListener('click', () => {
+        const cfg = getProfileConfig();
+        const rows = [
+          'parametre,deger',
+          `profil,${cfg.id}`,
+          `d1_mm,${cfg.dh.d1}`, `a2_mm,${cfg.dh.a2}`, `a3_mm,${cfg.dh.a3}`, `a4_mm,${cfg.dh.a4}`,
+          `th3_min_deg,${cfg.th3Guard.min}`, `th3_max_deg,${cfg.th3Guard.max}`,
+          `gripper_open_deg,${cfg.gripper.openDeg}`, `gripper_close_deg,${cfg.gripper.closeDeg}`,
+          ...[1, 2, 3, 4].map(k => `M${k}_s_offset_min_max,${cfg.motors[k].s};${cfg.motors[k].offset};${cfg.motors[k].min};${cfg.motors[k].max}`)
+        ];
+        copyTextToClipboard(rows.join('\n'), 'Kalibrasyon CSV');
       });
 
-      document.getElementById('camViewIso').addEventListener('click', () => animateCameraTo(0.78, 1.05, 6.8));
-      document.getElementById('camViewTop').addEventListener('click', () => animateCameraTo(0.01, 0.16, 7.4));
-      document.getElementById('camViewSide').addEventListener('click', () => animateCameraTo(0.0, 1.42, 6.8));
-      document.getElementById('camReset').addEventListener('click', () => animateCameraTo(0.78, 1.05, 6.8));
-      document.getElementById('camZoomIn').addEventListener('click', () => { camPresetAnim = null; camRadius = clamp(camRadius - 0.9, 3.2, 14); updateCameraPosition(); });
-      document.getElementById('camZoomOut').addEventListener('click', () => { camPresetAnim = null; camRadius = clamp(camRadius + 0.9, 3.2, 14); updateCameraPosition(); });
+      // Camera Controls (profile-aware radius)
+      document.getElementById('camViewIso').addEventListener('click', () => animateCameraTo(0.78, 1.05, getProfileConfig().camRadius || 6.0));
+      document.getElementById('camViewTop').addEventListener('click', () => animateCameraTo(0.01, 0.16, (getProfileConfig().camRadius || 6.0) * 1.1));
+      document.getElementById('camViewSide').addEventListener('click', () => animateCameraTo(0.0, 1.42, getProfileConfig().camRadius || 6.0));
+      document.getElementById('camReset').addEventListener('click', () => animateCameraTo(0.78, 1.05, getProfileConfig().camRadius || 6.0));
+      document.getElementById('camZoomIn').addEventListener('click', () => { camPresetAnim = null; camRadius = clamp(camRadius - 0.9, 2.5, 16); updateCameraPosition(); });
+      document.getElementById('camZoomOut').addEventListener('click', () => { camPresetAnim = null; camRadius = clamp(camRadius + 0.9, 2.5, 16); updateCameraPosition(); });
 
       document.getElementById('toggleAllMathBtn').addEventListener('click', () => {
         const list = state.data.tork_hesabi || [];
@@ -2687,7 +3864,11 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadSavedApiUrl();
+      loadCalibrations();
       initDefaultsFromData(true);
+      const initCfg = getProfileConfig();
+      camRadius = initCfg.camRadius || 5.2;
+      camTarget.set(0, initCfg.camTargetY || 1.5, 0);
       bindEvents();
       renderAll();
       init3D();
