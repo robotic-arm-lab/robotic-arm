@@ -95,7 +95,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-50 truncate">Robotic Arm — Live Engineering Dashboard</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">v3.0</span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">v3.1</span>
           </div>
           <p class="text-xs text-slate-400 truncate">Multi-Arm 3D DH Kinematics • 4-Bar Parallelogram &amp; Web Serial Controller</p>
         </div>
@@ -217,8 +217,13 @@
                   <option value="arm3" class="bg-slate-900 text-slate-100" selected>Kol 3 — Ders Projesi (Masaüstü)</option>
                   <option value="arm2" class="bg-slate-900 text-slate-100">Kol 2 — Bitirme Projesi (Araç Üstü)</option>
                   <option value="arm1" class="bg-slate-900 text-slate-100">Kol 1 — İlk Prototip (Araç Üstü)</option>
+                  <option value="burak_baris" class="bg-slate-900 text-slate-100">Burak - Barış (3-DOF Masaüstü)</option>
                 </select>
               </div>
+              <button id="toggleVirtualArduinoBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 transition active:scale-95">
+                <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+                <span>Sanal Arduino Modu</span>
+              </button>
               <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-800 text-cyan-300 border border-slate-700 cursor-pointer select-none transition">
                 <input id="workspaceToggle" type="checkbox" class="accent-cyan-400 rounded cursor-pointer" />
                 <span>3D Workspace</span>
@@ -436,7 +441,97 @@
         </div>
       </div>
 
-      <!-- Collapsible Drawer 1: Live Calibration & Parameters (localStorage) -->
+      <!-- Collapsible Virtual Arduino Mode (Sketch Simulator + Direct Command / Serial Monitor) -->
+      <div id="virtualArduinoPanel" class="hidden glass-card rounded-2xl overflow-hidden border border-amber-500/40">
+        <div class="px-4 py-3 bg-slate-950/70 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]"></span>
+            <h3 class="text-sm font-semibold text-slate-100">Sanal Arduino Modu (Kod Simülasyonu &amp; Doğrudan Komut)</h3>
+            <span id="virtualRunBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">Hazır</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex items-center gap-1 bg-slate-900 border border-slate-700/80 rounded-lg px-2 py-1 text-xs">
+              <span class="text-[11px] text-slate-400">Hız:</span>
+              <select id="virtualSpeedSelect" class="bg-transparent text-xs font-mono font-semibold text-amber-300 focus:outline-none cursor-pointer">
+                <option value="0.5" class="bg-slate-900">0.5x</option>
+                <option value="1" class="bg-slate-900" selected>1.0x</option>
+                <option value="2" class="bg-slate-900">2.0x</option>
+              </select>
+            </div>
+            <button id="virtualRunBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition active:scale-95">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span>Kodu Çalıştır</span>
+            </button>
+            <button id="virtualStopBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition active:scale-95">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i>
+              <span>Durdur</span>
+            </button>
+            <button id="closeVirtualArduinoBtn" type="button" title="Kapat" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-4">
+          <!-- Part 1: Arduino Firmware / Sketch Code -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap text-xs">
+                <span class="font-semibold text-amber-300 uppercase tracking-wider text-[11px]">1. Arduino Kodu (sketch.ino)</span>
+                <span class="text-slate-500">•</span>
+                <span class="text-slate-400 text-[11px]">Hazır Şablonlar:</span>
+                <button type="button" data-vtemplate="burak_baris" class="vtemplate-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-[11px] transition">Burak-Barış 3-DOF Demo</button>
+                <button type="button" data-vtemplate="serial_rx" class="vtemplate-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] transition">Seri Komut Dinleyici</button>
+                <button type="button" data-vtemplate="arm3_demo" class="vtemplate-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-[11px] transition">4-DOF + Çene Demo</button>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap text-[11px] font-mono">
+                <span class="text-slate-400 font-sans">Pin Eşleme:</span>
+                <label class="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded px-1.5 py-0.5">J1:<input id="vPin1" type="number" value="3" class="w-8 bg-transparent text-sky-300 text-center focus:outline-none" /></label>
+                <label class="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded px-1.5 py-0.5">J2:<input id="vPin2" type="number" value="5" class="w-8 bg-transparent text-sky-300 text-center focus:outline-none" /></label>
+                <label class="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded px-1.5 py-0.5">J3:<input id="vPin3" type="number" value="6" class="w-8 bg-transparent text-sky-300 text-center focus:outline-none" /></label>
+                <label class="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded px-1.5 py-0.5">J4:<input id="vPin4" type="number" value="9" class="w-8 bg-transparent text-sky-300 text-center focus:outline-none" /></label>
+                <label class="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded px-1.5 py-0.5">J5:<input id="vPin5" type="number" value="10" class="w-8 bg-transparent text-sky-300 text-center focus:outline-none" /></label>
+              </div>
+            </div>
+
+            <textarea id="virtualCodeEditor" spellcheck="false" rows="11" class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-500/60 focus:outline-none p-3 font-mono text-xs text-slate-100 leading-relaxed resize-y"></textarea>
+          </div>
+
+          <!-- Part 2: Direct Command & Virtual Serial Monitor -->
+          <div class="bg-slate-950/85 border border-slate-800/90 rounded-xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-cyan-300 uppercase tracking-wider text-[11px]">2. Doğrudan Komut &amp; Sanal Serial Monitor</span>
+                <span id="virtualCmdModeHint" class="text-[11px] text-slate-400">Kod kapalıyken doğrudan 3D kolu sürer; kod çalışırken Serial.read() tamponuna gider.</span>
+              </div>
+              <button id="clearVirtualSerialBtn" type="button" class="text-[11px] text-slate-400 hover:text-slate-200 font-medium">Konsolu Temizle</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="virtualCmdInput" type="text" placeholder="Örn: 90,90,90  veya  S,1,120  veya  M,90,100,80,90,30,1500  veya  PARK" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-cyan-500" />
+              <button id="virtualCmdSendBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition active:scale-95">
+                <i data-lucide="corner-down-left" class="w-3.5 h-3.5"></i>
+                <span>Gönder</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap text-[11px] font-mono">
+              <span class="text-slate-500 font-sans">Hızlı Komutlar:</span>
+              <button type="button" data-vcmd="90,90,90" class="vcmd-quick-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">90,90,90</button>
+              <button type="button" data-vcmd="120,75,45" class="vcmd-quick-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">120,75,45</button>
+              <button type="button" data-vcmd="S,1,135" class="vcmd-quick-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">S,1,135</button>
+              <button type="button" data-vcmd="PARK" class="vcmd-quick-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">PARK</button>
+              <button type="button" data-vcmd="STATUS" class="vcmd-quick-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">STATUS</button>
+            </div>
+
+            <div id="virtualSerialOutput" class="h-32 overflow-y-auto rounded-lg bg-slate-950 border border-slate-800/90 p-2.5 font-mono text-[11px] text-slate-300 space-y-0.5 leading-relaxed">
+              <div class="text-slate-500">[SIM] Sanal Arduino Motoru hazır. Arduino kodunuzu yapıştırıp &quot;Kodu Çalıştır&quot;a basın veya doğrudan komut gönderin.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+            <!-- Collapsible Drawer 1: Live Calibration & Parameters (localStorage) -->
       <div class="glass-card rounded-2xl overflow-hidden">
         <button id="calDrawerToggle" type="button" class="w-full px-4 py-3 bg-slate-950/50 hover:bg-slate-900/70 flex items-center justify-between gap-2 text-left transition">
           <div class="flex items-center gap-2">
@@ -1121,7 +1216,7 @@
           1: { name: 'M1 Taban (MG995)',        s: 1, offset: 90, min: 0,  max: 180 },
           2: { name: 'M2 Omuz (MG995)',         s: 1, offset: 0,  min: 0,  max: 180 },
           3: { name: 'M3 4-Bar Dirsek (MG995)', s: 1, offset: 90, min: 0,  max: 180 },
-          4: { name: 'M4 Bilek (MG995)',        s: 1, offset: 90, min: 0,  max: 180 }
+          4: { name: 'M4 Bilek (MG995)',        s: -1, offset: 90, min: 0,  max: 180 }
         },
         gripper: { openDeg: 65, closeDeg: 15, defaultDeg: 35 },
         defaultDurationMs: 1500,
@@ -1235,6 +1330,58 @@
           { label: 'Yan Alım',   x: 200, y: 70, z: 120, p: 0,   danger: false },
           { label: 'Ön Alçak',   x: 220, y: 0,  z: 80,  p: -15, danger: false },
           { label: 'Sınır Dışı', x: 420, y: 0,  z: 300, p: 0,   danger: true  }
+        ]
+      },
+      burak_baris: {
+        id: 'burak_baris',
+        name: 'Burak - Barış (3-DOF Masaüstü)',
+        shortName: 'Burak - Barış (3-DOF)',
+        cardTitle: '3D Robotic Arm — Burak - Barış (3-DOF Masaüstü Seri Kol)',
+        hasChassis: false,
+        dof: 3,
+        hasGripper: false,
+        kinematicType: 'serial3',
+        actuators: '3× Servo (J1 Taban, J2 Omuz, J3 Dirsek) • 10×10 mm Terminal TCP',
+        payloadG: 150,
+        supplyV: 5.0,
+        crankMm: 0,
+        camRadius: 5.6,
+        camTargetY: 1.5,
+        dh: { d1: 101.130, a1: 0.061, a2: 133.296, a3: 149.149, d3: 11.550, a4: 0 },
+        th3Guard: { min: -145, max: 145 },
+        limits: {
+          1: [-90, 90],
+          2: [0, 180],
+          3: [-145, 145],
+          4: [0, 0],
+          5: [0, 90]
+        },
+        masses: {
+          1: [95, 55],
+          2: [75, 55],
+          3: [65, 55],
+          4: [0, 0],
+          5: [0, 0]
+        },
+        motors: {
+          1: { name: 'M1 Taban (J1)',  s: 1, offset: 90, min: 0, max: 180 },
+          2: { name: 'M2 Omuz (J2)',   s: 1, offset: 0,  min: 0, max: 180 },
+          3: { name: 'M3 Dirsek (J3)', s: 1, offset: 90, min: 0, max: 180 },
+          4: { name: 'M4 (Kullanılmıyor)', s: 1, offset: 90, min: 0, max: 180 }
+        },
+        gripper: { openDeg: 65, closeDeg: 15, defaultDeg: 0 },
+        defaultDurationMs: 1500,
+        poses: {
+          default:    { 1: 0, 2: 93.334, 3: -102.458, 4: 0, 5: 0 },
+          horizontal: { 1: 0, 2: 15,     3: -15,      4: 0, 5: 0 },
+          folded:     { 1: 0, 2: 130,    3: -130,     4: 0, 5: 0 },
+          assembly90: { 1: 0, 2: 90,     3: 0,        4: 0, 5: 0 }
+        },
+        ikPresets: [
+          { label: 'CAD Referans', x: 139.57, y: -11.55, z: 210.55, p: 0, danger: false },
+          { label: 'Ön Uzanım',    x: 210,    y: -11.55, z: 160,    p: 0, danger: false },
+          { label: 'Yan Nokta',    x: 130,    y: 110,    z: 180,    p: 0, danger: false },
+          { label: 'Sınır Dışı',   x: 340,    y: 0,      z: 220,    p: 0, danger: true  }
         ]
       }
     };
@@ -1388,7 +1535,7 @@
     // ========================
     // PROFILE, CALIBRATION (localStorage) & MOTOR MAPPING
     // ========================
-    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3';
+    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3_1';
 
     function loadCalibrations() {
       try {
@@ -1449,16 +1596,23 @@
     // Active DH array for 3D Simulator, FK/IK and DH table
     function getActiveDH() {
       const cfg = getProfileConfig();
-      let d1 = cfg.dh.d1, a2 = cfg.dh.a2, a3 = cfg.dh.a3, a4 = cfg.dh.a4;
+      let d1 = cfg.dh.d1, a1 = cfg.dh.a1 || 0, a2 = cfg.dh.a2, a3 = cfg.dh.a3, d3 = cfg.dh.d3 || 0, a4 = cfg.dh.a4 || 0;
       if (state.labPreview) {
         a2 = state.labPreview.L1;
         a3 = state.labPreview.L2;
         a4 = state.labPreview.L3;
       }
+      if (cfg.dof === 3) {
+        return [
+          { eklem_no: 1, eklem_adi: 'J1 / Taban', tip: 'Revolute', a_mm: a1, alpha_deg: 90, d_mm: d1, theta_min_deg: cfg.limits[1][0], theta_max_deg: cfg.limits[1][1], theta_varsayilan_deg: cfg.poses.default[1], uzuv_kutle_g: cfg.masses[1][0], motor_kutle_g: cfg.masses[1][1] },
+          { eklem_no: 2, eklem_adi: 'J2 / Omuz', tip: 'Revolute', a_mm: a2, alpha_deg: 0, d_mm: 0, theta_min_deg: cfg.limits[2][0], theta_max_deg: cfg.limits[2][1], theta_varsayilan_deg: cfg.poses.default[2], uzuv_kutle_g: cfg.masses[2][0], motor_kutle_g: cfg.masses[2][1] },
+          { eklem_no: 3, eklem_adi: 'J3 / Dirsek → TCP', tip: 'Revolute', a_mm: a3, alpha_deg: 0, d_mm: d3, theta_min_deg: cfg.th3Guard.min, theta_max_deg: cfg.th3Guard.max, theta_varsayilan_deg: cfg.poses.default[3], uzuv_kutle_g: cfg.masses[3][0], motor_kutle_g: cfg.masses[3][1] }
+        ];
+      }
       return [
-        { eklem_no: 1, eklem_adi: 'Base (Taban)', tip: 'Revolute', a_mm: 0, alpha_deg: 90, d_mm: d1, theta_min_deg: cfg.limits[1][0], theta_max_deg: cfg.limits[1][1], theta_varsayilan_deg: cfg.poses.default[1], uzuv_kutle_g: cfg.masses[1][0], motor_kutle_g: cfg.masses[1][1] },
+        { eklem_no: 1, eklem_adi: 'Base (Taban)', tip: 'Revolute', a_mm: a1, alpha_deg: 90, d_mm: d1, theta_min_deg: cfg.limits[1][0], theta_max_deg: cfg.limits[1][1], theta_varsayilan_deg: cfg.poses.default[1], uzuv_kutle_g: cfg.masses[1][0], motor_kutle_g: cfg.masses[1][1] },
         { eklem_no: 2, eklem_adi: 'Shoulder (Omuz)', tip: 'Revolute', a_mm: a2, alpha_deg: 0, d_mm: 0, theta_min_deg: cfg.limits[2][0], theta_max_deg: cfg.limits[2][1], theta_varsayilan_deg: cfg.poses.default[2], uzuv_kutle_g: cfg.masses[2][0], motor_kutle_g: cfg.masses[2][1] },
-        { eklem_no: 3, eklem_adi: cfg.kinematicType === '4bar' ? 'Elbow (4-Bar 1:1)' : 'Elbow (Dirsek)', tip: 'Revolute', a_mm: a3, alpha_deg: 0, d_mm: 0, theta_min_deg: cfg.th3Guard.min, theta_max_deg: cfg.th3Guard.max, theta_varsayilan_deg: cfg.poses.default[3], uzuv_kutle_g: cfg.masses[3][0], motor_kutle_g: cfg.masses[3][1] },
+        { eklem_no: 3, eklem_adi: cfg.kinematicType === '4bar' ? 'Elbow (4-Bar 1:1)' : 'Elbow (Dirsek)', tip: 'Revolute', a_mm: a3, alpha_deg: 0, d_mm: d3, theta_min_deg: cfg.th3Guard.min, theta_max_deg: cfg.th3Guard.max, theta_varsayilan_deg: cfg.poses.default[3], uzuv_kutle_g: cfg.masses[3][0], motor_kutle_g: cfg.masses[3][1] },
         { eklem_no: 4, eklem_adi: 'Wrist → Alt Çene TCP', tip: 'Revolute', a_mm: a4, alpha_deg: 0, d_mm: 0, theta_min_deg: cfg.limits[4][0], theta_max_deg: cfg.limits[4][1], theta_varsayilan_deg: cfg.poses.default[4], uzuv_kutle_g: cfg.masses[4][0], motor_kutle_g: cfg.masses[4][1] },
         { eklem_no: 5, eklem_adi: 'Üst Çene (MG90S)', tip: 'End-Effector', a_mm: 0, alpha_deg: 0, d_mm: 0, theta_min_deg: 0, theta_max_deg: 90, theta_varsayilan_deg: cfg.gripper.defaultDeg, uzuv_kutle_g: cfg.masses[5][0], motor_kutle_g: cfg.masses[5][1] }
       ];
@@ -1505,16 +1659,16 @@
       return { 1: t1, 2: t2, 3: t3, 4: t4, 5: 90 };
     }
 
-    // Pure Standard DH Forward Kinematics (MM4015) — returns mm coordinates & 4x4 matrix
+    // Pure Standard DH Forward Kinematics (MM4015) — supports 3-DOF (a1, d3) & 4-DOF
     function computeFK(t1Deg, t2Deg, t3Deg, t4Deg, dhParams) {
-      const d1 = dhParams.d1, a2 = dhParams.a2, a3 = dhParams.a3, a4 = dhParams.a4;
-      const A1 = makeDHMatrixMm(t1Deg, d1, 0, 90);
+      const d1 = dhParams.d1, a1 = dhParams.a1 || 0, a2 = dhParams.a2, a3 = dhParams.a3, d3 = dhParams.d3 || 0, a4 = dhParams.a4 || 0;
+      const is3Dof = dhParams.dof === 3;
+      const A1 = makeDHMatrixMm(t1Deg, d1, a1, 90);
       const A2 = makeDHMatrixMm(t2Deg, 0, a2, 0);
-      const A3 = makeDHMatrixMm(t3Deg, 0, a3, 0);
-      const A4 = makeDHMatrixMm(t4Deg, 0, a4, 0);
+      const A3 = makeDHMatrixMm(t3Deg, d3, a3, 0);
       const T12 = new THREE.Matrix4().multiplyMatrices(A1, A2);
       const T13 = new THREE.Matrix4().multiplyMatrices(T12, A3);
-      const T04 = new THREE.Matrix4().multiplyMatrices(T13, A4);
+      const T04 = is3Dof ? T13.clone() : new THREE.Matrix4().multiplyMatrices(T13, makeDHMatrixMm(t4Deg, 0, a4, 0));
       const e = T04.elements;
       return {
         T04,
@@ -1525,7 +1679,7 @@
         y: e[13],
         z: e[14],
         r: Math.hypot(e[12], e[13]),
-        pitch: t2Deg + t3Deg + t4Deg
+        pitch: is3Dof ? (t2Deg + t3Deg) : (t2Deg + t3Deg + t4Deg)
       };
     }
 
@@ -1637,13 +1791,15 @@
 
       if (!cfg.hasChassis) {
         document.getElementById('kpiChassis').textContent = 'Masaüstü (Z = 0)';
-        document.getElementById('kpiChassisSub').textContent = `Araç Yok • d₁: ${cfg.dh.d1.toFixed(1)} mm • 4-Bar 1:1`;
+        document.getElementById('kpiChassisSub').textContent = cfg.dof === 3
+          ? `Ø100 mm Taban • d₁: ${cfg.dh.d1.toFixed(2)} mm • d₃: ${(cfg.dh.d3 || 0).toFixed(2)} mm`
+          : `Araç Yok • d₁: ${cfg.dh.d1.toFixed(1)} mm • 4-Bar 1:1`;
       } else {
         document.getElementById('kpiChassis').textContent = `${wClosed}×${length} cm`;
         document.getElementById('kpiChassisSub').textContent = `Expanded: ${wOpen} cm • Mount: ${height} cm`;
       }
 
-      document.getElementById('kpiDof').textContent = cfg.kinematicType === '4bar' ? '4-DOF + 4-Bar' : '4-DOF Seri Kol';
+      document.getElementById('kpiDof').textContent = cfg.dof === 3 ? '3-DOF Seri Kol' : (cfg.kinematicType === '4bar' ? '4-DOF + 4-Bar' : '4-DOF Seri Kol');
       document.getElementById('kpiDofSub').textContent = `Erişim: ${totalReach.toFixed(1)} mm • Güç: ${cfg.supplyV} V`;
 
       const torkList = state.data.tork_hesabi || [];
@@ -1820,6 +1976,14 @@
       document.getElementById('totalArmMass').textContent = `${totalMass} g`;
       const actEl = document.getElementById('profileActuatorsText');
       if (actEl) actEl.textContent = cfg.actuators;
+      const gOpen = document.getElementById('gripperOpenBtn');
+      const gClose = document.getElementById('gripperCloseBtn');
+      if (gOpen && gOpen.parentElement) gOpen.parentElement.classList.toggle('hidden', cfg.hasGripper === false);
+      const pitchInp = document.getElementById('ikPitchInput');
+      if (pitchInp) {
+        pitchInp.disabled = cfg.dof === 3;
+        pitchInp.parentElement.classList.toggle('opacity-40', cfg.dof === 3);
+      }
 
       const applyManualAngle = (id, rawVal) => {
         if (state.isAnimating) toggleAnimation(false);
@@ -2137,12 +2301,12 @@
 
       const cfg = getProfileConfig();
       const dh = getActiveDH();
-      if (dh.length < 4) return;
+      if (dh.length < 3) return;
       const mountY = getVisualMountY();
       const d1 = parseNum(dh[0].d_mm, 122.6) / 100;
       const L2 = parseNum(dh[1].a_mm, 100) / 100;
       const L3 = parseNum(dh[2].a_mm, 80) / 100;
-      const L4 = parseNum(dh[3].a_mm, 96.51) / 100;
+      const L4 = dh[3] ? parseNum(dh[3].a_mm, 0) / 100 : 0;
       const maxReach = L2 + L3 + L4;
 
       const dome = new THREE.Mesh(
@@ -2162,7 +2326,7 @@
       const t1Min = parseNum(dh[0].theta_min_deg, -90), t1Max = parseNum(dh[0].theta_max_deg, 90);
       const t2Min = parseNum(dh[1].theta_min_deg, 0), t2Max = parseNum(dh[1].theta_max_deg, 150);
       const t3Min = parseNum(dh[2].theta_min_deg, -145), t3Max = parseNum(dh[2].theta_max_deg, 10);
-      const t4Min = parseNum(dh[3].theta_min_deg, -90), t4Max = parseNum(dh[3].theta_max_deg, 90);
+      const t4Min = dh[3] ? parseNum(dh[3].theta_min_deg, -90) : 0, t4Max = dh[3] ? parseNum(dh[3].theta_max_deg, 90) : 0;
 
       const positions = [];
       const steps1 = 12, steps2 = 10, steps3 = 10, steps4 = 4;
@@ -2406,7 +2570,7 @@
       const titleEl = document.getElementById('simCardTitle');
       if (titleEl) titleEl.textContent = cfg.cardTitle;
       const tagEl = document.getElementById('fkProfileTag');
-      if (tagEl) tagEl.textContent = cfg.kinematicType === '4bar' ? '4-Bar 1:1' : 'Seri Kol';
+      if (tagEl) tagEl.textContent = cfg.dof === 3 ? '3-DOF CAD' : (cfg.kinematicType === '4bar' ? '4-Bar 1:1' : 'Seri Kol');
 
       const t1 = state.jointAngles[1] || 0;
       const t2 = state.jointAngles[2] || 0;
@@ -2415,10 +2579,13 @@
       const gripperDeg = state.jointAngles[5] !== undefined ? state.jointAngles[5] : cfg.gripper.defaultDeg;
 
       const dhParams = {
+        dof: cfg.dof || 4,
         d1: parseNum(dh[0].d_mm, cfg.dh.d1),
+        a1: cfg.dh.a1 || 0,
         a2: parseNum(dh[1].a_mm, cfg.dh.a2),
         a3: parseNum(dh[2].a_mm, cfg.dh.a3),
-        a4: parseNum(dh[3].a_mm, cfg.dh.a4)
+        d3: cfg.dh.d3 || 0,
+        a4: dh[3] ? parseNum(dh[3].a_mm, cfg.dh.a4) : 0
       };
       const fk = computeFK(t1, t2, t3, t4, dhParams);
 
@@ -2446,112 +2613,194 @@
       const th1Rad = THREE.MathUtils.degToRad(t1);
       const radialDirScene = robotDirToScene(Math.cos(th1Rad), Math.sin(th1Rad), 0);
 
-      // 1. Base & Turret Tower (Profile-specific visuals)
-      if (cfg.id === 'arm3') {
-        // Desktop cylindrical base directly on Z=0 desk grid
-        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.62, 0.14, 32), baseRingMat);
-        foot.position.set(p0.x, p0.y + 0.07, p0.z);
-        armGroup.add(foot);
+      if (cfg.id === 'burak_baris') {
+        // Burak - Barış CAD Model (SolidWorks): Ø100 mm cylindrical base (h=57.4 mm) + rear electronics tray + 3-DOF rounded flat links + 10x10 mm square TCP
+        const cadMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.35, roughness: 0.45 });
+        const cadDarkMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.4, roughness: 0.48 });
+        const boxWallMat = new THREE.MeshStandardMaterial({ color: 0x7c8b9e, metalness: 0.32, roughness: 0.48 });
 
-        const accentRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.018, 12, 36), jointMat);
-        accentRing.rotation.x = Math.PI / 2;
-        accentRing.position.set(p0.x, p0.y + 0.145, p0.z);
-        armGroup.add(accentRing);
+        // Fixed cylindrical base: Ø100 mm (radius 0.50), height 57.4 mm (0.574)
+        const baseH = 0.574;
+        const baseCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.50, baseH, 36), cadMat);
+        baseCyl.position.set(p0.x, p0.y + baseH / 2, p0.z);
+        armGroup.add(baseCyl);
 
-        // Organic tapered turret tower from base to shoulder (d1 = 122.6 mm)
-        const towerH = Math.max(0.4, p1.y - p0.y - 0.14);
-        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, towerH, 24), towerMat);
-        tower.position.set(p0.x, p0.y + 0.14 + towerH / 2, p0.z);
-        armGroup.add(tower);
-
-        // Opposing dual MG995 servos on left/right sides of shoulder tower
-        [-1, 1].forEach(sideSign => {
-          const servoGrp = new THREE.Group();
-          servoGrp.position.copy(p1).addScaledVector(pitchAxisScene, sideSign * 0.24);
-          const basis = new THREE.Matrix4().makeBasis(radialDirScene, baseAxisScene, pitchAxisScene);
-          servoGrp.quaternion.setFromRotationMatrix(basis);
-          const sBox = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.22, 0.15), servoMat);
-          servoGrp.add(sBox);
-          armGroup.add(servoGrp);
+        // Rear electronics/Arduino enclosure tray attached behind the cylinder (-X direction)
+        const trayFloor = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 0.78), cadDarkMat);
+        trayFloor.position.set(p0.x - 0.78, p0.y + 0.04, p0.z);
+        armGroup.add(trayFloor);
+        const wallH = 0.52;
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.07, wallH, 0.78), boxWallMat);
+        backWall.position.set(p0.x - 1.21, p0.y + wallH / 2, p0.z);
+        armGroup.add(backWall);
+        [-0.36, 0.36].forEach(zOff => {
+          const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.92, wallH, 0.07), boxWallMat);
+          sideWall.position.set(p0.x - 0.78, p0.y + wallH / 2, p0.z + zOff);
+          armGroup.add(sideWall);
         });
-      } else if (cfg.id === 'arm2') {
-        // Heavy NEMA 17 + ORA-3 (80:1) cycloidal turret block on RC chassis
-        const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.24, 28), baseRingMat);
-        turretBase.position.set(p0.x, p0.y + 0.12, p0.z);
-        armGroup.add(turretBase);
 
-        const towerH = Math.max(0.5, p1.y - p0.y - 0.24);
-        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.58, towerH, 0.58), towerMat);
-        tower.position.set(p0.x, p0.y + 0.24 + towerH / 2, p0.z);
-        tower.rotation.y = th1Rad;
-        armGroup.add(tower);
+        // Rotating shoulder U-bracket on top of the Ø100 mm base (from 57.4 mm to d1 = 101.13 mm)
+        const bracketH = Math.max(0.25, p1.y - (p0.y + baseH));
+        const turretDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.06, 32), cadDarkMat);
+        turretDisc.position.set(p0.x, p0.y + baseH + 0.03, p0.z);
+        armGroup.add(turretDisc);
 
-        // Dual NEMA 17 + reducer housings on both sides of shoulder
-        const statorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.72, roughness: 0.35 });
-        const copperRingMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.25 });
-        [-1, 1].forEach(sideSign => {
-          const nema = new THREE.Group();
-          nema.position.copy(p1).addScaledVector(pitchAxisScene, sideSign * 0.44);
-          const basis = new THREE.Matrix4().makeBasis(radialDirScene, baseAxisScene, pitchAxisScene);
-          nema.quaternion.setFromRotationMatrix(basis);
-          nema.add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.36), statorMat));
-          const reducer = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 24), copperRingMat);
-          reducer.rotation.x = Math.PI / 2;
-          reducer.position.z = -sideSign * 0.20;
-          nema.add(reducer);
-          armGroup.add(nema);
+        const uBracket = new THREE.Group();
+        uBracket.position.set(p0.x, p0.y + baseH + bracketH / 2, p0.z);
+        uBracket.rotation.y = th1Rad;
+        [-0.14, 0.14].forEach(zSide => {
+          const ear = new THREE.Mesh(new THREE.BoxGeometry(0.26, bracketH + 0.14, 0.07), cadMat);
+          ear.position.set(0, 0.04, zSide);
+          uBracket.add(ear);
         });
+        armGroup.add(uBracket);
+
+        // Helper for SolidWorks rounded flat arm bar
+        const addFlatLink = (pa, pb, width, thickness, mat) => {
+          const dir = new THREE.Vector3().subVectors(pb, pa);
+          const len = dir.length();
+          if (len < 0.01) return;
+          const mid = pa.clone().add(pb).multiplyScalar(0.5);
+          const fwd = dir.clone().normalize();
+          const side = pitchAxisScene.clone().normalize();
+          const up = new THREE.Vector3().crossVectors(side, fwd).normalize();
+          const grp = new THREE.Group();
+          grp.position.copy(mid);
+          grp.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fwd, up, side));
+          grp.add(new THREE.Mesh(new THREE.BoxGeometry(len, width, thickness), mat));
+          armGroup.add(grp);
+        };
+
+        // Joint cylinders (J1 Base, J2 Shoulder, J3 Elbow)
+        armGroup.add(createRevoluteJointMesh(p0, baseAxisScene, 0.16, 0.20, jointMat, capMat, pinMat));
+        armGroup.add(createRevoluteJointMesh(p1, pitchAxisScene, 0.15, 0.34, jointMat, capMat, pinMat));
+        armGroup.add(createRevoluteJointMesh(p2, pitchAxisScene, 0.14, 0.32, jointMat, capMat, pinMat));
+
+        // Link 1 (L1 = 133.296 mm)
+        addFlatLink(p1, p2, 0.26, 0.12, cadMat);
+
+        // Lateral offset d3 = 11.550 mm at elbow from p2 to p2Offset (along +z2 = pitchAxisScene)
+        const p2Offset = p2.clone().addScaledVector(pitchAxisScene, (dhParams.d3 || 11.55) / 100);
+        const offsetBridge = createLinkCylinder(p2, p2Offset, 0.075, cadDarkMat);
+        if (offsetBridge) armGroup.add(offsetBridge);
+
+        // Link 2 (L2 = 149.149 mm) — body + black elbow servo + 10x10 mm square TCP terminal
+        const dirL2 = new THREE.Vector3().subVectors(p3, p2Offset);
+        const lenL2 = dirL2.length();
+        const dirL2Norm = dirL2.clone().normalize();
+        const bodyEnd = p2Offset.clone().addScaledVector(dirL2Norm, Math.max(0.2, lenL2 - 0.22));
+        addFlatLink(p2Offset, bodyEnd, 0.22, 0.12, cadMat);
+
+        // Black servo housing mounted on top of Link 2 near elbow (matching SolidWorks photo)
+        const l2Up = new THREE.Vector3().crossVectors(pitchAxisScene, dirL2Norm).normalize();
+        const servoPos = p2Offset.clone().addScaledVector(dirL2Norm, 0.34).addScaledVector(l2Up, 0.14);
+        const servoBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.11, 0.16), servoMat);
+        servoBox.position.copy(servoPos);
+        servoBox.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dirL2Norm, l2Up, pitchAxisScene));
+        armGroup.add(servoBox);
+
+        // 10x10 mm (0.10 x 0.10 scene units) square terminal TCP tip
+        addFlatLink(bodyEnd, p3, 0.10, 0.10, cadDarkMat);
       } else {
-        // Kol 1: Clean vertical column on chassis
-        const baseLink = createLinkCylinder(p0, p1, 0.11, towerMat);
-        if (baseLink) armGroup.add(baseLink);
+        // 1. Base & Turret Tower (Kol 3 / Kol 2 / Kol 1)
+        if (cfg.id === 'arm3') {
+          const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.62, 0.14, 32), baseRingMat);
+          foot.position.set(p0.x, p0.y + 0.07, p0.z);
+          armGroup.add(foot);
+
+          const accentRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.018, 12, 36), jointMat);
+          accentRing.rotation.x = Math.PI / 2;
+          accentRing.position.set(p0.x, p0.y + 0.145, p0.z);
+          armGroup.add(accentRing);
+
+          const towerH = Math.max(0.4, p1.y - p0.y - 0.14);
+          const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, towerH, 24), towerMat);
+          tower.position.set(p0.x, p0.y + 0.14 + towerH / 2, p0.z);
+          armGroup.add(tower);
+
+          [-1, 1].forEach(sideSign => {
+            const servoGrp = new THREE.Group();
+            servoGrp.position.copy(p1).addScaledVector(pitchAxisScene, sideSign * 0.24);
+            const basis = new THREE.Matrix4().makeBasis(radialDirScene, baseAxisScene, pitchAxisScene);
+            servoGrp.quaternion.setFromRotationMatrix(basis);
+            servoGrp.add(new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.22, 0.15), servoMat));
+            armGroup.add(servoGrp);
+          });
+        } else if (cfg.id === 'arm2') {
+          const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.24, 28), baseRingMat);
+          turretBase.position.set(p0.x, p0.y + 0.12, p0.z);
+          armGroup.add(turretBase);
+
+          const towerH = Math.max(0.5, p1.y - p0.y - 0.24);
+          const tower = new THREE.Mesh(new THREE.BoxGeometry(0.58, towerH, 0.58), towerMat);
+          tower.position.set(p0.x, p0.y + 0.24 + towerH / 2, p0.z);
+          tower.rotation.y = th1Rad;
+          armGroup.add(tower);
+
+          const statorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.72, roughness: 0.35 });
+          const copperRingMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.25 });
+          [-1, 1].forEach(sideSign => {
+            const nema = new THREE.Group();
+            nema.position.copy(p1).addScaledVector(pitchAxisScene, sideSign * 0.44);
+            const basis = new THREE.Matrix4().makeBasis(radialDirScene, baseAxisScene, pitchAxisScene);
+            nema.quaternion.setFromRotationMatrix(basis);
+            nema.add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.36), statorMat));
+            const reducer = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 24), copperRingMat);
+            reducer.rotation.x = Math.PI / 2;
+            reducer.position.z = -sideSign * 0.20;
+            nema.add(reducer);
+            armGroup.add(nema);
+          });
+        } else {
+          const baseLink = createLinkCylinder(p0, p1, 0.11, towerMat);
+          if (baseLink) armGroup.add(baseLink);
+        }
+
+        // 2. Revolute Joint Cylinders aligned with exact DH rotation axes
+        armGroup.add(createRevoluteJointMesh(p0, baseAxisScene, 0.18 * scale, 0.22 * scale, jointMat, capMat, pinMat));
+        armGroup.add(createRevoluteJointMesh(p1, pitchAxisScene, 0.15 * scale, 0.34 * scale, jointMat, capMat, pinMat));
+        armGroup.add(createRevoluteJointMesh(p2, pitchAxisScene, 0.13 * scale, 0.30 * scale, jointMat, capMat, pinMat));
+        armGroup.add(createRevoluteJointMesh(p3, pitchAxisScene, 0.11 * scale, 0.26 * scale, jointMat, capMat, pinMat));
+
+        // 3. Main Links L1 (a2) and L2 (a3)
+        const cyl1 = createLinkCylinder(p1, p2, 0.092 * scale, l1Mat);
+        if (cyl1) armGroup.add(cyl1);
+        const cyl2 = createLinkCylinder(p2, p3, 0.080 * scale, l2Mat);
+        if (cyl2) armGroup.add(cyl2);
+
+        // 4. Physically Accurate Animated 4-Bar Parallelogram Linkage (Kol 3 & Kol 2)
+        if (cfg.kinematicType === '4bar' && cfg.crankMm > 0) {
+          const crankLen = cfg.crankMm;
+          const absForearmRad = THREE.MathUtils.degToRad(t2 + t3);
+          const cDirR = -Math.cos(absForearmRad);
+          const cDirZ = -Math.sin(absForearmRad);
+          const dxMm = crankLen * cDirR * Math.cos(th1Rad);
+          const dyMm = crankLen * cDirR * Math.sin(th1Rad);
+          const dzMm = crankLen * cDirZ;
+
+          const lateralOffset = 0.17 * scale;
+          const p1Side = p1.clone().addScaledVector(pitchAxisScene, lateralOffset);
+          const p2Side = p2.clone().addScaledVector(pitchAxisScene, lateralOffset);
+          const c1 = robotMmToScene(fk.T1.elements[12] + dxMm, fk.T1.elements[13] + dyMm, fk.T1.elements[14] + dzMm)
+            .addScaledVector(pitchAxisScene, lateralOffset);
+          const c2 = robotMmToScene(fk.T2.elements[12] + dxMm, fk.T2.elements[13] + dyMm, fk.T2.elements[14] + dzMm)
+            .addScaledVector(pitchAxisScene, lateralOffset);
+
+          const crankBar = createLinkCylinder(p1Side, c1, 0.036 * scale, crankMat);
+          const elbowLug = createLinkCylinder(p2Side, c2, 0.036 * scale, crankMat);
+          const couplerRod = createLinkCylinder(c1, c2, 0.028 * scale, bar4Mat);
+          if (crankBar) armGroup.add(crankBar);
+          if (elbowLug) armGroup.add(elbowLug);
+          if (couplerRod) armGroup.add(couplerRod);
+
+          [c1, c2].forEach(pt => {
+            armGroup.add(createRevoluteJointMesh(pt, pitchAxisScene, 0.048 * scale, 0.08 * scale, crankMat, capMat, pinMat));
+          });
+        }
+
+        // 5. Wrist + Fixed Lower Jaw (a4, zero vertical offset to TCP) + Independent Pivoting Upper Jaw
+        armGroup.add(createFixedLowerPivotingUpperGripper(p3, p4, fk.T04, gripperDeg, scale));
       }
-
-      // 2. Revolute Joint Cylinders aligned with exact DH rotation axes
-      armGroup.add(createRevoluteJointMesh(p0, baseAxisScene, 0.18 * scale, 0.22 * scale, jointMat, capMat, pinMat));
-      armGroup.add(createRevoluteJointMesh(p1, pitchAxisScene, 0.15 * scale, 0.34 * scale, jointMat, capMat, pinMat));
-      armGroup.add(createRevoluteJointMesh(p2, pitchAxisScene, 0.13 * scale, 0.30 * scale, jointMat, capMat, pinMat));
-      armGroup.add(createRevoluteJointMesh(p3, pitchAxisScene, 0.11 * scale, 0.26 * scale, jointMat, capMat, pinMat));
-
-      // 3. Main Links L1 (a2) and L2 (a3)
-      const cyl1 = createLinkCylinder(p1, p2, 0.092 * scale, l1Mat);
-      if (cyl1) armGroup.add(cyl1);
-      const cyl2 = createLinkCylinder(p2, p3, 0.080 * scale, l2Mat);
-      if (cyl2) armGroup.add(cyl2);
-
-      // 4. Physically Accurate Animated 4-Bar Parallelogram Linkage (Kol 3 & Kol 2)
-      if (cfg.kinematicType === '4bar' && cfg.crankMm > 0) {
-        const crankLen = cfg.crankMm;
-        const absForearmRad = THREE.MathUtils.degToRad(t2 + t3);
-        // Crank extends opposite to forearm L2 direction so C1->C2 stays strictly parallel to L1
-        const cDirR = -Math.cos(absForearmRad);
-        const cDirZ = -Math.sin(absForearmRad);
-        const dxMm = crankLen * cDirR * Math.cos(th1Rad);
-        const dyMm = crankLen * cDirR * Math.sin(th1Rad);
-        const dzMm = crankLen * cDirZ;
-
-        const lateralOffset = 0.17 * scale;
-        const p1Side = p1.clone().addScaledVector(pitchAxisScene, lateralOffset);
-        const p2Side = p2.clone().addScaledVector(pitchAxisScene, lateralOffset);
-        const c1 = robotMmToScene(fk.T1.elements[12] + dxMm, fk.T1.elements[13] + dyMm, fk.T1.elements[14] + dzMm)
-          .addScaledVector(pitchAxisScene, lateralOffset);
-        const c2 = robotMmToScene(fk.T2.elements[12] + dxMm, fk.T2.elements[13] + dyMm, fk.T2.elements[14] + dzMm)
-          .addScaledVector(pitchAxisScene, lateralOffset);
-
-        const crankBar = createLinkCylinder(p1Side, c1, 0.036 * scale, crankMat);
-        const elbowLug = createLinkCylinder(p2Side, c2, 0.036 * scale, crankMat);
-        const couplerRod = createLinkCylinder(c1, c2, 0.028 * scale, bar4Mat);
-        if (crankBar) armGroup.add(crankBar);
-        if (elbowLug) armGroup.add(elbowLug);
-        if (couplerRod) armGroup.add(couplerRod);
-
-        [c1, c2].forEach(pt => {
-          armGroup.add(createRevoluteJointMesh(pt, pitchAxisScene, 0.048 * scale, 0.08 * scale, crankMat, capMat, pinMat));
-        });
-      }
-
-      // 5. Wrist + Fixed Lower Jaw (a4, zero vertical offset to TCP) + Independent Pivoting Upper Jaw
-      armGroup.add(createFixedLowerPivotingUpperGripper(p3, p4, fk.T04, gripperDeg, scale));
 
       // TCP Marker & Vertical Drop Line
       const tipMarker = new THREE.Mesh(new THREE.SphereGeometry(0.048 * scale, 14, 14), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
@@ -2580,7 +2829,75 @@
     function solveInverseKinematics(targetX, targetY, targetZ, pitchDeg, config = state.ikConfig) {
       const cfg = getProfileConfig();
       const dh = getActiveDH();
-      if (dh.length < 4) return { ok: false, reason: 'Eksik DH parametreleri.' };
+      if (dh.length < 3) return { ok: false, reason: 'Eksik DH parametreleri.' };
+
+      // 3-DOF Analytical IK with lateral offset d3 and radial offset a1 (Burak - Barış)
+      if (cfg.dof === 3) {
+        const d1 = parseNum(dh[0].d_mm, cfg.dh.d1);
+        const a1 = cfg.dh.a1 || 0;
+        const a2 = parseNum(dh[1].a_mm, cfg.dh.a2);
+        const a3 = parseNum(dh[2].a_mm, cfg.dh.a3);
+        const d3 = cfg.dh.d3 || 0;
+
+        const rxy = Math.hypot(targetX, targetY);
+        if (rxy < Math.abs(d3) - 1e-6) {
+          return { ok: false, outOfWorkspace: true, reason: `Merkez Ölü Bölgesi: R=${rxy.toFixed(1)} mm < |d₃|=${Math.abs(d3).toFixed(2)} mm.` };
+        }
+        const rp = Math.sqrt(Math.max(0, rxy * rxy - d3 * d3));
+        const th1Deg = rxy < 1e-4
+          ? (state.jointAngles[1] || 0)
+          : THREE.MathUtils.radToDeg(Math.atan2(targetY, targetX) + Math.atan2(d3, rp));
+
+        const rw = rp - a1;
+        const zw = targetZ - d1;
+        const D = (rw * rw + zw * zw - a2 * a2 - a3 * a3) / (2 * a2 * a3);
+        if (Math.abs(D) > 1.0 + 1e-7) {
+          return {
+            ok: false,
+            outOfWorkspace: true,
+            reason: `Çalışma Uzayı Dışında! (|D|=${Math.abs(D).toFixed(3)} > 1; mesafe ${Math.hypot(rw, zw).toFixed(1)} mm, aralık [${Math.abs(a2 - a3).toFixed(1)}, ${(a2 + a3).toFixed(1)}] mm).`
+          };
+        }
+        const Dc = clamp(D, -1, 1);
+        const s3Mag = Math.sqrt(Math.max(0, 1 - Dc * Dc));
+        const s3 = config === 'down' ? s3Mag : -s3Mag;
+        const th3Rad = Math.atan2(s3, Dc);
+        const th2Rad = Math.atan2(zw, rw) - Math.atan2(a3 * Math.sin(th3Rad), a2 + a3 * Math.cos(th3Rad));
+        const th2Deg = THREE.MathUtils.radToDeg(th2Rad);
+        const th3Deg = THREE.MathUtils.radToDeg(th3Rad);
+
+        const fkCheck = computeFK(th1Deg, th2Deg, th3Deg, 0, { dof: 3, d1, a1, a2, a3, d3, a4: 0 });
+        const errMm = Math.hypot(fkCheck.x - targetX, fkCheck.y - targetY, fkCheck.z - targetZ);
+
+        const limitViolations = [];
+        [
+          ['θ₁ Taban', th1Deg, parseNum(dh[0].theta_min_deg, -90), parseNum(dh[0].theta_max_deg, 90)],
+          ['θ₂ Omuz',  th2Deg, parseNum(dh[1].theta_min_deg, 0),   parseNum(dh[1].theta_max_deg, 180)],
+          ['θ₃ Dirsek', th3Deg, cfg.th3Guard.min, cfg.th3Guard.max]
+        ].forEach(([lbl, val, mn, mx]) => {
+          if (val < mn - 0.05 || val > mx + 0.05) limitViolations.push(`${lbl}=${val.toFixed(1)}° ∉ [${mn}°, ${mx}°]`);
+        });
+
+        const cand = { 1: th1Deg, 2: th2Deg, 3: th3Deg, 4: 0, 5: 0 };
+        const mRes = jointToMotorAngles(cand);
+        [1, 2, 3].forEach(k => {
+          const mn = cfg.motors[k].min, mx = cfg.motors[k].max;
+          if (mRes.raw[k] < mn - 0.05 || mRes.raw[k] > mx + 0.05) {
+            limitViolations.push(`M${k} (${mRes.raw[k].toFixed(1)}° ∉ [${mn}°, ${mx}°])`);
+          }
+        });
+
+        if (limitViolations.length > 0) {
+          return { ok: false, limitExceeded: true, reason: `Limit Aşımı: ${limitViolations.join(' • ')}` };
+        }
+        return {
+          ok: true,
+          nearSing: Math.abs(Math.sin(th3Rad)) < 0.05 || rxy < Math.abs(d3) + 5,
+          errMm,
+          angles: { 1: th1Deg, 2: th2Deg, 3: th3Deg, 4: 0 },
+          motors: mRes.clamped
+        };
+      }
 
       const d1 = parseNum(dh[0].d_mm, cfg.dh.d1);
       const a2 = parseNum(dh[1].a_mm, cfg.dh.a2);
@@ -2920,6 +3237,513 @@
       if (!mRes.ok) return;
       const m = mRes.clamped;
       sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},120`);
+    }
+
+    // ========================
+    // VIRTUAL ARDUINO SIMULATOR (SKETCH INTERPRETER + DIRECT COMMAND)
+    // ========================
+    const VIRTUAL_TEMPLATES = {
+      burak_baris: `#include <Servo.h>
+
+Servo taban;
+Servo omuz;
+Servo dirsek;
+
+void setup() {
+  Serial.begin(115200);
+  taban.attach(3);
+  omuz.attach(5);
+  dirsek.attach(6);
+  Serial.println("Burak - Baris 3-DOF hazir!");
+  taban.write(90);
+  omuz.write(93);
+  dirsek.write(90);
+  delay(800);
+}
+
+void loop() {
+  Serial.println("Hedef 1: Saga uzan");
+  for (int i = 90; i <= 130; i += 2) {
+    taban.write(i);
+    delay(25);
+  }
+  omuz.write(65);
+  dirsek.write(50);
+  delay(900);
+
+  Serial.println("Hedef 2: Sola tasi");
+  for (int i = 130; i >= 50; i -= 2) {
+    taban.write(i);
+    delay(25);
+  }
+  omuz.write(105);
+  dirsek.write(20);
+  delay(900);
+
+  Serial.println("Merkeze don");
+  taban.write(90);
+  omuz.write(93);
+  dirsek.write(90);
+  delay(1000);
+}`,
+      serial_rx: `#include <Servo.h>
+
+Servo s1, s2, s3;
+
+void setup() {
+  Serial.begin(115200);
+  s1.attach(3);
+  s2.attach(5);
+  s3.attach(6);
+  Serial.println("Seri komut bekleniyor (orn: 120,75,45)");
+}
+
+void loop() {
+  if (Serial.available() > 0) {
+    int a1 = Serial.parseInt();
+    int a2 = Serial.parseInt();
+    int a3 = Serial.parseInt();
+    String rest = Serial.readStringUntil('\n');
+    s1.write(constrain(a1, 0, 180));
+    s2.write(constrain(a2, 0, 180));
+    s3.write(constrain(a3, 0, 180));
+    Serial.print("Uygulandi -> ");
+    Serial.print(a1); Serial.print(", ");
+    Serial.print(a2); Serial.print(", ");
+    Serial.println(a3);
+  }
+  delay(30);
+}`,
+      arm3_demo: `#include <Servo.h>
+
+Servo baseServo, shoulderServo, elbowServo, wristServo, gripperServo;
+
+void setup() {
+  Serial.begin(115200);
+  baseServo.attach(3);
+  shoulderServo.attach(5);
+  elbowServo.attach(6);
+  wristServo.attach(9);
+  gripperServo.attach(10);
+  Serial.println("Kol 3 (4-DOF + Cene) baslatildi");
+}
+
+void loop() {
+  gripperServo.write(65);
+  baseServo.write(60);
+  shoulderServo.write(55);
+  elbowServo.write(90);
+  wristServo.write(90);
+  delay(1000);
+
+  Serial.println("Nesne kavraniyor...");
+  gripperServo.write(15);
+  delay(700);
+
+  baseServo.write(120);
+  shoulderServo.write(85);
+  delay(1000);
+
+  Serial.println("Birakiliyor...");
+  gripperServo.write(65);
+  delay(800);
+}`
+    };
+
+    const virtualMcu = {
+      running: false,
+      runId: 0,
+      rxQueue: '',
+      pinToChannel: {},
+      nextAutoChannel: 1,
+      motorAngles: { 1: 90, 2: 90, 3: 90, 4: 90, 5: 35 }
+    };
+
+    function appendVirtualSerial(dir, text) {
+      const out = document.getElementById('virtualSerialOutput');
+      if (!out) return;
+      const ts = new Date().toTimeString().slice(0, 8);
+      const cls = dir === 'TX' ? 'text-cyan-300' : dir === 'RX' ? 'text-emerald-300' : dir === 'ERR' ? 'text-rose-400' : 'text-amber-300';
+      const sym = dir === 'TX' ? '→' : dir === 'RX' ? '←' : '•';
+      const el = document.createElement('div');
+      el.className = cls;
+      el.textContent = `[${ts}] ${sym} ${text}`;
+      out.appendChild(el);
+      while (out.children.length > 100) out.removeChild(out.firstChild);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function setVirtualRunBadge(status) {
+      const b = document.getElementById('virtualRunBadge');
+      if (!b) return;
+      if (status === 'running') {
+        b.textContent = 'Çalışıyor';
+        b.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse';
+      } else if (status === 'error') {
+        b.textContent = 'Hata';
+        b.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      } else {
+        b.textContent = 'Hazır';
+        b.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+      }
+    }
+
+    // Apply virtual motor angle (0..180°) back into 3D joint space cleanly
+    function applyVirtualMotorAngle(ch, deg) {
+      const clampedDeg = clamp(parseNum(deg, 90), 0, 180);
+      virtualMcu.motorAngles[ch] = clampedDeg;
+      const cfg = getProfileConfig();
+
+      if (ch === 5) {
+        if (cfg.hasGripper !== false) {
+          state.jointAngles[5] = clamp(clampedDeg, 0, 90);
+        }
+      } else if (ch >= 1 && ch <= 4) {
+        if (cfg.dof === 3 && ch === 4) return;
+        const m = cfg.motors[ch];
+        const s = m.s || 1;
+        const q = (clampedDeg - m.offset) / s;
+        if (ch === 3 && cfg.kinematicType === '4bar') {
+          // 4-Bar: M3 controls absolute forearm angle (theta2 + theta3)
+          const t2 = state.jointAngles[2] || 0;
+          state.jointAngles[3] = q - t2;
+        } else {
+          state.jointAngles[ch] = q;
+        }
+      }
+      state.activePose = null;
+      updatePoseButtons();
+      updateJointDisplays();
+      updateArm3D();
+    }
+
+    function getConfiguredPinMap() {
+      const map = {};
+      for (let ch = 1; ch <= 5; ch++) {
+        const inp = document.getElementById(`vPin${ch}`);
+        if (inp) {
+          const p = parseInt(inp.value, 10);
+          if (!Number.isNaN(p)) map[p] = ch;
+        }
+      }
+      return map;
+    }
+
+    // Lightweight Arduino C++ -> Async JS Transpiler
+    function transpileArduinoToAsyncJs(code) {
+      let src = String(code || '');
+      // Strip block & line comments
+      src = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+      // Strip #include and #define (convert simple numeric #define to const)
+      src = src.replace(/^\s*#include[^\n]*$/gm, '');
+      src = src.replace(/^\s*#define\s+([A-Za-z_]\w*)\s+([^\n]+)$/gm, 'const $1 = $2;');
+
+      // Convert Servo declarations: Servo s1, s2; -> const s1 = __newServo('s1'), s2 = __newServo('s2');
+      src = src.replace(/\bServo\s+([^;]+);/g, (_, list) => {
+        const names = list.split(',').map(s => s.trim()).filter(Boolean);
+        return names.map(n => `const ${n} = __newServo("${n}");`).join(' ');
+      });
+
+      // Convert Adafruit_PWMServoDriver declarations
+      src = src.replace(/\bAdafruit_PWMServoDriver\s+([A-Za-z_]\w*)\s*(?:\([^)]*\))?\s*;/g, 'const $1 = __newPwmDriver();');
+
+      // Convert function definitions: void/int/float/double/long/bool/String fn(int a, float b) {
+      src = src.replace(/\b(?:void|int|float|double|long|unsigned\s+long|bool|boolean|String|char|byte|uint8_t|int16_t)\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*\{/g, (_, fnName, params) => {
+        const cleanParams = params.trim() ? params.split(',').map(p => {
+          const parts = p.trim().split(/\s+/);
+          return parts[parts.length - 1].replace(/^[*&]+/, '');
+        }).join(', ') : '';
+        return `async function ${fnName}(${cleanParams}) {`;
+      });
+
+      // Convert typed variable declarations inside code & for-loops
+      src = src.replace(/\b(?:const\s+)?(?:unsigned\s+long|unsigned\s+int|unsigned\s+char|int|float|double|long|bool|boolean|String|char|byte|uint8_t|int16_t)\s+([A-Za-z_]\w*)/g, 'let $1');
+
+      // Float literals like 90.0f -> 90.0
+      src = src.replace(/(\d+(?:\.\d+)?)f\b/g, '$1');
+      // F("text") macro -> "text"
+      src = src.replace(/\bF\s*\(\s*("[^"]*")\s*\)/g, '$1');
+
+      // Make delay(...) await __delay(...)
+      src = src.replace(/\bdelay\s*\(/g, 'await __delay(');
+
+      // Inject cooperative yield into for/while loops to prevent browser freeze
+      src = src.replace(/\b(for|while)\s*\(([^)]*)\)\s*\{/g, '$1 ($2) { await __tick(); ');
+
+      return src;
+    }
+
+    function stopVirtualArduino() {
+      virtualMcu.running = false;
+      virtualMcu.runId++;
+      setVirtualRunBadge('idle');
+      appendVirtualSerial('INFO', 'Sanal Arduino durduruldu.');
+    }
+
+    async function runVirtualArduino() {
+      stopVirtualArduino();
+      toggleAnimation(false);
+      state.ikAnim = null;
+
+      const code = document.getElementById('virtualCodeEditor').value;
+      const myRunId = ++virtualMcu.runId;
+      virtualMcu.running = true;
+      virtualMcu.pinToChannel = getConfiguredPinMap();
+      virtualMcu.nextAutoChannel = 1;
+      virtualMcu.rxQueue = '';
+
+      setVirtualRunBadge('running');
+      appendVirtualSerial('INFO', 'Arduino kodu derleniyor ve başlatılıyor...');
+
+      const startTime = performance.now();
+      let loopTicks = 0;
+
+      const __checkAbort = () => {
+        if (!virtualMcu.running || virtualMcu.runId !== myRunId) {
+          throw new Error('__STOP__');
+        }
+      };
+
+      const __delay = async (ms) => {
+        __checkAbort();
+        const spd = parseNum(document.getElementById('virtualSpeedSelect').value, 1);
+        const waitMs = Math.max(4, parseNum(ms, 0) / Math.max(0.2, spd));
+        const end = performance.now() + waitMs;
+        while (performance.now() < end) {
+          __checkAbort();
+          await new Promise(r => setTimeout(r, Math.min(25, Math.max(4, end - performance.now()))));
+        }
+      };
+
+      const __tick = async () => {
+        __checkAbort();
+        loopTicks++;
+        if (loopTicks % 25 === 0) {
+          await new Promise(r => setTimeout(r, 0));
+        }
+      };
+
+      const __newServo = (name) => {
+        let ch = null;
+        let lastVal = 90;
+        return {
+          attach(pin) {
+            const p = parseInt(pin, 10);
+            if (virtualMcu.pinToChannel[p]) {
+              ch = virtualMcu.pinToChannel[p];
+            } else {
+              ch = clamp(virtualMcu.nextAutoChannel++, 1, 5);
+              virtualMcu.pinToChannel[p] = ch;
+            }
+            appendVirtualSerial('INFO', `${name}.attach(${p}) → Kanal J${ch}`);
+          },
+          write(deg) {
+            lastVal = clamp(parseNum(deg, 90), 0, 180);
+            if (ch !== null) applyVirtualMotorAngle(ch, lastVal);
+          },
+          writeMicroseconds(us) {
+            const deg = ((clamp(parseNum(us, 1500), 500, 2500) - 500) / 2000) * 180;
+            this.write(deg);
+          },
+          read() { return lastVal; }
+        };
+      };
+
+      const __newPwmDriver = () => ({
+        begin() {},
+        setPWMFreq() {},
+        setPWM(ch, on, off) {
+          const deg = clamp(((parseNum(off, 307) - 102) / (512 - 102)) * 180, 0, 180);
+          applyVirtualMotorAngle(clamp(parseInt(ch, 10) + 1, 1, 5), deg);
+        }
+      });
+
+      let lineBuf = '';
+      const Serial = {
+        begin(baud) { appendVirtualSerial('INFO', `Serial.begin(${baud})`); },
+        print(val) { lineBuf += String(val !== undefined ? val : ''); },
+        println(val) {
+          const out = lineBuf + String(val !== undefined ? val : '');
+          lineBuf = '';
+          appendVirtualSerial('RX', out);
+        },
+        available() { return virtualMcu.rxQueue.length; },
+        read() {
+          if (!virtualMcu.rxQueue.length) return -1;
+          const ch = virtualMcu.rxQueue.charCodeAt(0);
+          virtualMcu.rxQueue = virtualMcu.rxQueue.slice(1);
+          return ch;
+        },
+        readString() {
+          const s = virtualMcu.rxQueue;
+          virtualMcu.rxQueue = '';
+          return s;
+        },
+        readStringUntil(delim) {
+          const d = typeof delim === 'string' ? delim : String.fromCharCode(delim);
+          const idx = virtualMcu.rxQueue.indexOf(d);
+          if (idx === -1) {
+            const s = virtualMcu.rxQueue;
+            virtualMcu.rxQueue = '';
+            return s;
+          }
+          const s = virtualMcu.rxQueue.slice(0, idx);
+          virtualMcu.rxQueue = virtualMcu.rxQueue.slice(idx + 1);
+          return s;
+        },
+        parseInt() {
+          const m = virtualMcu.rxQueue.match(/^[^0-9\-+]*([\-+]?\d+)/);
+          if (!m) return 0;
+          virtualMcu.rxQueue = virtualMcu.rxQueue.slice(m[0].length);
+          return parseInt(m[1], 10);
+        },
+        parseFloat() {
+          const m = virtualMcu.rxQueue.match(/^[^0-9\-+.]*([\-+]?\d+(?:\.\d+)?)/);
+          if (!m) return 0;
+          virtualMcu.rxQueue = virtualMcu.rxQueue.slice(m[0].length);
+          return parseFloat(m[1]);
+        }
+      };
+
+      const millis = () => Math.round(performance.now() - startTime);
+      const map = (x, inMin, inMax, outMin, outMax) => (x - inMin) * (outMax - outMin) / (inMax - inMin) + outMin;
+      const constrain = (x, a, b) => clamp(x, a, b);
+      const abs = Math.abs, sin = Math.sin, cos = Math.cos, tan = Math.tan, sqrt = Math.sqrt, pow = Math.pow, min = Math.min, max = Math.max;
+      const radians = d => d * Math.PI / 180;
+      const degrees = r => r * 180 / Math.PI;
+      const HIGH = 1, LOW = 0, INPUT = 0, OUTPUT = 1;
+      const pinMode = () => {};
+      const digitalWrite = () => {};
+
+      try {
+        const jsBody = transpileArduinoToAsyncJs(code);
+        const wrapped = `
+          "use strict";
+          ${jsBody}
+          if (typeof setup === 'function') await setup();
+          if (typeof loop === 'function') {
+            while (true) {
+              await __tick();
+              await loop();
+              await __delay(15);
+            }
+          }
+        `;
+        const AsyncFn = Object.getPrototypeOf(async function(){}).constructor;
+        const runner = new AsyncFn(
+          '__delay', '__tick', '__newServo', '__newPwmDriver', 'Serial',
+          'millis', 'map', 'constrain', 'abs', 'sin', 'cos', 'tan', 'sqrt', 'pow', 'min', 'max', 'radians', 'degrees',
+          'HIGH', 'LOW', 'INPUT', 'OUTPUT', 'pinMode', 'digitalWrite',
+          wrapped
+        );
+        await runner(
+          __delay, __tick, __newServo, __newPwmDriver, Serial,
+          millis, map, constrain, abs, sin, cos, tan, sqrt, pow, min, max, radians, degrees,
+          HIGH, LOW, INPUT, OUTPUT, pinMode, digitalWrite
+        );
+        if (virtualMcu.runId === myRunId) {
+          virtualMcu.running = false;
+          setVirtualRunBadge('idle');
+          appendVirtualSerial('INFO', 'Program tamamlandı.');
+        }
+      } catch (err) {
+        if (err && err.message === '__STOP__') return;
+        if (virtualMcu.runId === myRunId) {
+          virtualMcu.running = false;
+          setVirtualRunBadge('error');
+          appendVirtualSerial('ERR', `Kod hatası: ${err.message || err}`);
+          showToast('Sanal Arduino kodunda sözdizimi/çalışma hatası var.');
+        }
+      }
+    }
+
+    function sendVirtualDirectCommand(rawCmd) {
+      const cmd = String(rawCmd || '').trim();
+      if (!cmd) return;
+      appendVirtualSerial('TX', cmd);
+
+      // If user sketch is running, feed directly into virtual Serial RX buffer!
+      if (virtualMcu.running) {
+        virtualMcu.rxQueue += cmd + '\n';
+        return;
+      }
+
+      // Direct Command Mode (when no sketch is running)
+      const upper = cmd.toUpperCase();
+      const cfg = getProfileConfig();
+      if (upper === 'STOP') {
+        toggleAnimation(false);
+        state.ikAnim = null;
+        appendVirtualSerial('RX', 'ACK,STOPPED');
+        return;
+      }
+      if (upper === 'STATUS') {
+        const m = jointToMotorAngles(state.jointAngles).clamped;
+        appendVirtualSerial('RX', `OK,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)}`);
+        return;
+      }
+      if (upper === 'PARK') {
+        state.activePose = 'folded';
+        startCubicSimTrajectory(cfg.poses.folded, state.trajDurationMs, true);
+        appendVirtualSerial('RX', 'ACK (PARK)');
+        return;
+      }
+      if (upper === 'ZERO') {
+        state.activePose = 'assembly90';
+        startCubicSimTrajectory(motor90ToJointAngles(), state.trajDurationMs, true);
+        appendVirtualSerial('RX', 'ACK (ZERO 90°)');
+        return;
+      }
+      if (upper.startsWith('S,')) {
+        const parts = cmd.split(',').map(s => s.trim());
+        const ch = parseInt(parts[1], 10);
+        const deg = parseFloat(parts[2]);
+        if (ch >= 1 && ch <= 5 && !Number.isNaN(deg)) {
+          applyVirtualMotorAngle(ch, deg);
+          appendVirtualSerial('RX', `DONE (J${ch}=${clamp(deg, 0, 180).toFixed(1)}°)`);
+        } else {
+          appendVirtualSerial('ERR', 'Kullanım: S,<kanal 1..5>,<açı>');
+        }
+        return;
+      }
+      if (upper.startsWith('M,')) {
+        const nums = cmd.slice(2).split(',').map(v => parseFloat(v.trim())).filter(v => !Number.isNaN(v));
+        if (nums.length >= 4) {
+          const dur = nums.length >= 6 ? nums[5] : state.trajDurationMs;
+          const targetJoints = {};
+          const m = cfg.motors;
+          const t1 = (clamp(nums[0], 0, 180) - m[1].offset) / (m[1].s || 1);
+          const t2 = (clamp(nums[1], 0, 180) - m[2].offset) / (m[2].s || 1);
+          const q3 = (clamp(nums[2], 0, 180) - m[3].offset) / (m[3].s || 1);
+          targetJoints[1] = t1;
+          targetJoints[2] = t2;
+          targetJoints[3] = cfg.kinematicType === '4bar' ? (q3 - t2) : q3;
+          if (nums[3] !== undefined && cfg.dof !== 3) targetJoints[4] = (clamp(nums[3], 0, 180) - m[4].offset) / (m[4].s || 1);
+          if (nums[4] !== undefined && cfg.hasGripper !== false) targetJoints[5] = clamp(nums[4], 0, 90);
+          startCubicSimTrajectory(targetJoints, dur, true);
+          appendVirtualSerial('RX', `ACK (Kübik ${Math.round(dur)} ms)`);
+          return;
+        }
+      }
+      // Comma-separated raw servo angles e.g. "120,75,45" or "90,90,90,90,30"
+      const rawAngles = cmd.split(',').map(v => parseFloat(v.trim()));
+      if (rawAngles.length >= 3 && rawAngles.every(v => !Number.isNaN(v))) {
+        const targetJoints = {};
+        const m = cfg.motors;
+        const t1 = (clamp(rawAngles[0], 0, 180) - m[1].offset) / (m[1].s || 1);
+        const t2 = (clamp(rawAngles[1], 0, 180) - m[2].offset) / (m[2].s || 1);
+        const q3 = (clamp(rawAngles[2], 0, 180) - m[3].offset) / (m[3].s || 1);
+        targetJoints[1] = t1;
+        targetJoints[2] = t2;
+        targetJoints[3] = cfg.kinematicType === '4bar' ? (q3 - t2) : q3;
+        if (rawAngles[3] !== undefined && cfg.dof !== 3) targetJoints[4] = (clamp(rawAngles[3], 0, 180) - m[4].offset) / (m[4].s || 1);
+        if (rawAngles[4] !== undefined && cfg.hasGripper !== false) targetJoints[5] = clamp(rawAngles[4], 0, 90);
+        startCubicSimTrajectory(targetJoints, 700, true);
+        appendVirtualSerial('RX', `OK (${rawAngles.map(a => a.toFixed(0) + '°').join(', ')})`);
+        return;
+      }
+
+      appendVirtualSerial('ERR', 'Tanınmayan komut. Örn: 90,90,90 | S,1,120 | M,90,90,90,90,30,1500 | PARK | STATUS');
     }
 
     function copyTextToClipboard(text, label) {
@@ -3712,7 +4536,49 @@
         document.getElementById('serialLogOutput').innerHTML = '';
       });
 
-      // Collapsible Drawers
+      // Virtual Arduino Mode Events
+      const vPanel = document.getElementById('virtualArduinoPanel');
+      const vEditor = document.getElementById('virtualCodeEditor');
+      if (vEditor && !vEditor.value.trim()) vEditor.value = VIRTUAL_TEMPLATES.burak_baris;
+
+      document.getElementById('toggleVirtualArduinoBtn').addEventListener('click', () => {
+        vPanel.classList.toggle('hidden');
+        if (!vPanel.classList.contains('hidden')) vPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      document.getElementById('closeVirtualArduinoBtn').addEventListener('click', () => {
+        vPanel.classList.add('hidden');
+      });
+      document.getElementById('virtualRunBtn').addEventListener('click', runVirtualArduino);
+      document.getElementById('virtualStopBtn').addEventListener('click', stopVirtualArduino);
+      document.getElementById('clearVirtualSerialBtn').addEventListener('click', () => {
+        document.getElementById('virtualSerialOutput').innerHTML = '';
+      });
+      document.querySelectorAll('.vtemplate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-vtemplate');
+          if (VIRTUAL_TEMPLATES[key]) {
+            vEditor.value = VIRTUAL_TEMPLATES[key];
+            showToast('Örnek Arduino şablonu yüklendi.');
+          }
+        });
+      });
+      const vCmdInp = document.getElementById('virtualCmdInput');
+      document.getElementById('virtualCmdSendBtn').addEventListener('click', () => {
+        sendVirtualDirectCommand(vCmdInp.value);
+        vCmdInp.value = '';
+      });
+      vCmdInp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendVirtualDirectCommand(vCmdInp.value);
+          vCmdInp.value = '';
+        }
+      });
+      document.querySelectorAll('.vcmd-quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => sendVirtualDirectCommand(btn.getAttribute('data-vcmd')));
+      });
+
+            // Collapsible Drawers
       document.getElementById('calDrawerToggle').addEventListener('click', () => {
         const body = document.getElementById('calDrawerBody');
         const chev = document.getElementById('calDrawerChevron');
