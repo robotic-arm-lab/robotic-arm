@@ -95,7 +95,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-50 truncate">Robotic Arm — Live Engineering Dashboard</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">v3.1</span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">v3.2</span>
           </div>
           <p class="text-xs text-slate-400 truncate">Multi-Arm 3D DH Kinematics • 4-Bar Parallelogram &amp; Web Serial Controller</p>
         </div>
@@ -1213,10 +1213,10 @@
           5: [15, 12]
         },
         motors: {
-          1: { name: 'M1 Taban (MG995)',        s: 1, offset: 90, min: 0,  max: 180 },
-          2: { name: 'M2 Omuz (MG995)',         s: 1, offset: 0,  min: 0,  max: 180 },
-          3: { name: 'M3 4-Bar Dirsek (MG995)', s: 1, offset: 90, min: 0,  max: 180 },
-          4: { name: 'M4 Bilek (MG995)',        s: -1, offset: 90, min: 0,  max: 180 }
+          1: { name: 'M1 Taban (MG995)',        s: 1, offset: 90,  min: 0,  max: 180 },
+          2: { name: 'M2 Omuz (MG995)',         s: 1, offset: 15,  min: 0,  max: 180 },
+          3: { name: 'M3 4-Bar Dirsek (MG995)', s: 1, offset: 108, min: 0,  max: 180 },
+          4: { name: 'M4 Bilek (MG995)',        s: -1, offset: 85, min: 0,  max: 180 }
         },
         gripper: { openDeg: 65, closeDeg: 15, defaultDeg: 35 },
         defaultDurationMs: 1500,
@@ -1535,7 +1535,7 @@
     // ========================
     // PROFILE, CALIBRATION (localStorage) & MOTOR MAPPING
     // ========================
-    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3_1';
+    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3_2';
 
     function loadCalibrations() {
       try {
@@ -4462,12 +4462,15 @@ void loop() {
       document.getElementById('cancelZeroModalBtn').addEventListener('click', closeZeroModal);
       document.getElementById('confirmZeroModalBtn').addEventListener('click', () => {
         closeZeroModal();
-        const target90 = motor90ToJointAngles();
+        const cfg = getProfileConfig();
+        const target90 = cfg.poses.assembly90 || motor90ToJointAngles();
         if (ikTargetMesh) ikTargetMesh.visible = false;
         state.activePose = 'assembly90';
         startCubicSimTrajectory(target90, state.trajDurationMs, true);
-        sendSerialCommand('ZERO');
-        showToast('Montaj Sıfır Konumu (90°) uygulandı.');
+        const mRes = jointToMotorAngles(target90);
+        const m = mRes.clamped;
+        sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},${Math.round(state.trajDurationMs)}`);
+        showToast('Kalibreli Sıfır Konumu (Dik L) uygulandı.');
       });
 
       // Gripper Open / Close Quick Buttons
