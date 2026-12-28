@@ -220,6 +220,10 @@
                   <option value="burak_baris" class="bg-slate-900 text-slate-100">Burak - Barış (3-DOF Masaüstü)</option>
                 </select>
               </div>
+              <button id="toggleCalModeBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 transition active:scale-95">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                <span>90° Kalibrasyon</span>
+              </button>
               <button id="toggleVirtualArduinoBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 transition active:scale-95">
                 <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
                 <span>Sanal Arduino Modu</span>
@@ -441,7 +445,43 @@
         </div>
       </div>
 
-      <!-- Collapsible Virtual Arduino Mode (Sketch Simulator + Direct Command / Serial Monitor) -->
+      <!-- Interactive 90° Live Calibration Mode (M1-M4, Excluding Gripper) -->
+      <div id="liveCalModePanel" class="hidden glass-card rounded-2xl overflow-hidden border border-emerald-500/45">
+        <div class="px-4 py-3 bg-slate-950/75 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]"></span>
+            <h3 class="text-sm font-semibold text-slate-100">Canlı 90° Kalibrasyon Modu (Tutucu Hariç — M₁..M₄)</h3>
+            <span class="text-[11px] text-slate-400 hidden md:inline">• Eksenleri fiziksel Dik-L (90°) duruşuna getirip kaydet</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="calModeRaw90Btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Ham 90° Yap</button>
+            <button id="calModeLoadCurBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">Mevcut Ofseti Yükle</button>
+            <button id="closeCalModeBtn" type="button" title="Kapat" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-4">
+          <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-2.5 text-xs text-emerald-100/90 leading-relaxed">
+            <strong>Nasıl kullanılır?</strong> Aşağıdaki 4 sürgü (veya <code class="text-emerald-300">-1° / +1°</code> butonları) Arduino&#39;ya doğrudan ham servo açısı (<code class="text-sky-300">S,kanal,açı</code>) gönderir. Fiziksel kolu gözle tam <strong>Dik-L (90°)</strong> duruşuna getir, ters dönen eksen varsa <strong>Yön</strong> tuşundan çevir ve alttaki <strong>&quot;Tam 90° Konuma Geldi — Kalibre Et&quot;</strong> butonuna bas. <em>(Üst çene / tutucu hariçtir.)</em>
+          </div>
+
+          <div id="liveCalSlidersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+            <div id="liveCalPreviewFormula" class="text-xs font-mono text-slate-300">
+              Hesaplanan ofsetler burada önizlenir.
+            </div>
+            <button id="calModeApplyBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 shadow-lg shadow-emerald-900/40 transition active:scale-95">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Tam 90° Konuma Geldi — Kalibre Et!</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+            <!-- Collapsible Virtual Arduino Mode (Sketch Simulator + Direct Command / Serial Monitor) -->
       <div id="virtualArduinoPanel" class="hidden glass-card rounded-2xl overflow-hidden border border-amber-500/40">
         <div class="px-4 py-3 bg-slate-950/70 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
@@ -1747,6 +1787,8 @@
       animateCameraTo(0.78, 1.05, cfg.camRadius || 6.0);
 
       renderAll();
+      const lcp = document.getElementById('liveCalModePanel');
+      if (lcp && !lcp.classList.contains('hidden')) renderLiveCalModePanel(true);
       showToast(`Aktif profil: ${cfg.name}`);
     }
 
@@ -3240,6 +3282,171 @@
     }
 
     // ========================
+    // INTERACTIVE 90° LIVE CALIBRATION MODE (M1..M4, EXCLUDING GRIPPER)
+    // ========================
+    const liveCal = {
+      raw: { 1: 90, 2: 80, 3: 90, 4: 90 },
+      signs: { 1: 1, 2: -1, 3: 1, 4: -1 },
+      lastSendMs: 0
+    };
+
+    function getExpectedDikLRaw(cfg) {
+      const target90 = cfg.poses.assembly90 || { 1: 0, 2: 90, 3: -90, 4: 0, 5: 90 };
+      const mRes = jointToMotorAngles(target90, cfg.id);
+      return {
+        raw: {
+          1: Math.round(mRes.clamped[1] * 10) / 10,
+          2: Math.round(mRes.clamped[2] * 10) / 10,
+          3: Math.round(mRes.clamped[3] * 10) / 10,
+          4: Math.round(mRes.clamped[4] * 10) / 10
+        },
+        signs: {
+          1: cfg.motors[1].s,
+          2: cfg.motors[2].s,
+          3: cfg.motors[3].s,
+          4: cfg.motors[4].s
+        }
+      };
+    }
+
+    function computeCalOffsetsFromLive() {
+      const cfg = getProfileConfig();
+      const target90 = cfg.poses.assembly90 || { 1: 0, 2: 90, 3: -90, 4: 0 };
+      const q1 = target90[1] || 0;
+      const q2 = target90[2] !== undefined ? target90[2] : 90;
+      const q3 = cfg.kinematicType === '4bar' ? ((target90[2] || 0) + (target90[3] || 0)) : (target90[3] || 0);
+      const q4 = target90[4] || 0;
+      return {
+        1: Math.round((liveCal.raw[1] - liveCal.signs[1] * q1) * 10) / 10,
+        2: Math.round((liveCal.raw[2] - liveCal.signs[2] * q2) * 10) / 10,
+        3: Math.round((liveCal.raw[3] - liveCal.signs[3] * q3) * 10) / 10,
+        4: Math.round((liveCal.raw[4] - liveCal.signs[4] * q4) * 10) / 10
+      };
+    }
+
+    function updateLiveCalPreviewText() {
+      const el = document.getElementById('liveCalPreviewFormula');
+      if (!el) return;
+      const cfg = getProfileConfig();
+      const offs = computeCalOffsetsFromLive();
+      const axes = cfg.dof === 3 ? [1, 2, 3] : [1, 2, 3, 4];
+      el.textContent = 'Yeni Ofsetler → ' + axes.map(k => `M${k}: s=${liveCal.signs[k] > 0 ? '+1' : '-1'}, off=${offs[k]}°`).join('  |  ');
+    }
+
+    function renderLiveCalModePanel(loadFromProfile = false) {
+      const cfg = getProfileConfig();
+      if (loadFromProfile) {
+        const exp = getExpectedDikLRaw(cfg);
+        liveCal.raw = { ...exp.raw };
+        liveCal.signs = { ...exp.signs };
+      }
+
+      const grid = document.getElementById('liveCalSlidersGrid');
+      if (!grid) return;
+      const axes = cfg.dof === 3 ? [1, 2, 3] : [1, 2, 3, 4];
+      const axisNames = {
+        1: 'M1 Taban (D3)',
+        2: 'M2 Omuz (D5)',
+        3: cfg.kinematicType === '4bar' ? 'M3 4-Bar Dirsek (D6)' : 'M3 Dirsek (D6)',
+        4: 'M4 Bilek (D9)'
+      };
+
+      grid.innerHTML = axes.map(k => {
+        const val = liveCal.raw[k];
+        const s = liveCal.signs[k];
+        return `
+          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-semibold text-slate-100 truncate">${axisNames[k]}</span>
+              <button type="button" data-lcal-sign="${k}" class="lcal-sign-btn px-2 py-0.5 rounded text-[10px] font-mono font-semibold border transition ${s < 0 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-sky-300 border-slate-700'}">
+                Yön: ${s > 0 ? '+1' : '-1 (Ters)'}
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-lcal-step="${k}" data-delta="-1" class="lcal-step-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs border border-slate-700 transition">-1°</button>
+              <input type="number" min="0" max="180" step="0.5" value="${val}" data-lcal-num="${k}" class="lcal-num-inp flex-1 w-16 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-center font-mono text-xs font-bold text-emerald-300 focus:outline-none focus:border-emerald-500" />
+              <button type="button" data-lcal-step="${k}" data-delta="1" class="lcal-step-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs border border-slate-700 transition">+1°</button>
+            </div>
+            <input type="range" min="0" max="180" step="0.5" value="${val}" data-lcal-sl="${k}" class="lcal-slider w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+              <span>0°</span>
+              <span>Ham Servo (S,${k})</span>
+              <span>180°</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const setAxisRaw = (k, newVal, immediate = false) => {
+        const clamped = Math.round(clamp(parseNum(newVal, 90), 0, 180) * 10) / 10;
+        liveCal.raw[k] = clamped;
+        const sl = grid.querySelector(`.lcal-slider[data-lcal-sl="${k}"]`);
+        const num = grid.querySelector(`.lcal-num-inp[data-lcal-num="${k}"]`);
+        if (sl) sl.value = clamped;
+        if (num && document.activeElement !== num) num.value = clamped;
+        updateLiveCalPreviewText();
+
+        const now = performance.now();
+        if (immediate || now - liveCal.lastSendMs >= 45) {
+          liveCal.lastSendMs = now;
+          sendSerialCommand(`S,${k},${clamped.toFixed(1)}`);
+        }
+      };
+
+      grid.querySelectorAll('.lcal-slider').forEach(sl => {
+        sl.addEventListener('input', e => setAxisRaw(Number(e.target.getAttribute('data-lcal-sl')), e.target.value, false));
+        sl.addEventListener('change', e => setAxisRaw(Number(e.target.getAttribute('data-lcal-sl')), e.target.value, true));
+      });
+      grid.querySelectorAll('.lcal-num-inp').forEach(inp => {
+        inp.addEventListener('change', e => setAxisRaw(Number(e.target.getAttribute('data-lcal-num')), e.target.value, true));
+      });
+      grid.querySelectorAll('.lcal-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = Number(btn.getAttribute('data-lcal-step'));
+          const d = Number(btn.getAttribute('data-delta'));
+          setAxisRaw(k, liveCal.raw[k] + d, true);
+        });
+      });
+      grid.querySelectorAll('.lcal-sign-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = Number(btn.getAttribute('data-lcal-sign'));
+          liveCal.signs[k] = liveCal.signs[k] > 0 ? -1 : 1;
+          renderLiveCalModePanel(false);
+        });
+      });
+
+      updateLiveCalPreviewText();
+    }
+
+    function applyLive90Calibration() {
+      const cfg = getProfileConfig();
+      const ov = ensureProfileOverride();
+      const offs = computeCalOffsetsFromLive();
+      const axes = cfg.dof === 3 ? [1, 2, 3] : [1, 2, 3, 4];
+
+      axes.forEach(k => {
+        ov.motors[k].s = liveCal.signs[k];
+        ov.motors[k].offset = offs[k];
+      });
+      saveCalibrations();
+
+      // Lock 3D simulator to the exact Dik-L 90° pose (preserving Gripper M5 untouched!)
+      const target90 = cfg.poses.assembly90 || { 1: 0, 2: 90, 3: -90, 4: 0 };
+      axes.forEach(k => { state.jointAngles[k] = target90[k]; });
+      state.activePose = 'assembly90';
+      if (ikTargetMesh) ikTargetMesh.visible = false;
+
+      renderCalibrationDrawer();
+      updatePoseButtons();
+      updateJointDisplays();
+      renderDHTable();
+      updateArm3D();
+
+      showToast('90° kalibrasyonu kaydedildi! (M1–M4 ofsetleri güncellendi, tutucu korundu.)');
+      appendSerialLog('INFO', '90° Kalibrasyon kaydedildi: ' + axes.map(k => `M${k}(s=${liveCal.signs[k]},off=${offs[k]})`).join(', '));
+    }
+
+    // ========================
     // VIRTUAL ARDUINO SIMULATOR (SKETCH INTERPRETER + DIRECT COMMAND)
     // ========================
     const VIRTUAL_TEMPLATES = {
@@ -4539,7 +4746,34 @@ void loop() {
         document.getElementById('serialLogOutput').innerHTML = '';
       });
 
-      // Virtual Arduino Mode Events
+      // Live 90° Calibration Mode Events
+      const liveCalPanel = document.getElementById('liveCalModePanel');
+      document.getElementById('toggleCalModeBtn').addEventListener('click', () => {
+        const opening = liveCalPanel.classList.contains('hidden');
+        liveCalPanel.classList.toggle('hidden');
+        if (opening) {
+          renderLiveCalModePanel(true);
+          liveCalPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+      document.getElementById('closeCalModeBtn').addEventListener('click', () => {
+        liveCalPanel.classList.add('hidden');
+      });
+      document.getElementById('calModeLoadCurBtn').addEventListener('click', () => {
+        renderLiveCalModePanel(true);
+        showToast('Mevcut kalibrasyon değerleri yüklendi.');
+      });
+      document.getElementById('calModeRaw90Btn').addEventListener('click', () => {
+        liveCal.raw = { 1: 90, 2: 90, 3: 90, 4: 90 };
+        renderLiveCalModePanel(false);
+        const cfg = getProfileConfig();
+        const axes = cfg.dof === 3 ? [1, 2, 3] : [1, 2, 3, 4];
+        axes.forEach(k => sendSerialCommand(`S,${k},90.0`));
+        showToast('M1–M4 ham 90° konumuna alındı.');
+      });
+      document.getElementById('calModeApplyBtn').addEventListener('click', applyLive90Calibration);
+
+            // Virtual Arduino Mode Events
       const vPanel = document.getElementById('virtualArduinoPanel');
       const vEditor = document.getElementById('virtualCodeEditor');
       if (vEditor && !vEditor.value.trim()) vEditor.value = VIRTUAL_TEMPLATES.burak_baris;
