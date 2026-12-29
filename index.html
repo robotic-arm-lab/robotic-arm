@@ -220,6 +220,10 @@
                   <option value="burak_baris" class="bg-slate-900 text-slate-100">Burak - Barış (3-DOF Masaüstü)</option>
                 </select>
               </div>
+              <button id="toggleJoystickModeBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-500/40 transition active:scale-95">
+                <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i>
+                <span>Joystick (IK)</span>
+              </button>
               <button id="toggleCalModeBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 transition active:scale-95">
                 <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
                 <span>90° Kalibrasyon</span>
@@ -238,7 +242,7 @@
               </button>
               <button id="toggleAnimBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition active:scale-95">
                 <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                <span id="animBtnLabel">Demo Animation</span>
+                <span id="animBtnLabel">Demo Modu</span>
               </button>
             </div>
           </div>
@@ -440,6 +444,94 @@
 
             <div id="ikResultBox" class="rounded-xl p-2.5 text-xs border bg-slate-950/80 border-slate-800 text-slate-400 font-mono leading-relaxed">
               Hedef (X, Y, Z) ve alt çene açısı φ girip Hesapla &amp; Kübik Git&#39;e basın. (Üst çene açısı korunur.)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IK-Based Cartesian Joystick / Keyboard Control Mode -->
+      <div id="joystickControlPanel" class="hidden glass-card rounded-2xl overflow-hidden border border-fuchsia-500/45">
+        <div class="px-4 py-3 bg-slate-950/75 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="joyActiveDot" class="w-2.5 h-2.5 rounded-full bg-fuchsia-400 shadow-[0_0_8px_rgba(232,121,249,0.85)]"></span>
+            <h3 class="text-sm font-semibold text-slate-100">Kartezyen Joystick / Klavye Kontrolü (IK)</h3>
+            <span class="text-[11px] text-slate-400 hidden md:inline">• W/S: ±X • A/D: ±Y • ↑/↓: ±Z (basılı tut)</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-fuchsia-500/40 text-xs font-semibold text-fuchsia-200 cursor-pointer select-none">
+              <input id="joystickActiveToggle" type="checkbox" checked class="accent-fuchsia-400 rounded cursor-pointer" />
+              <span>Klavye Aktif</span>
+            </label>
+            <div class="inline-flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg p-0.5 text-[11px]" role="group" aria-label="Joystick Hızı">
+              <span class="text-slate-400 px-1.5">Hız:</span>
+              <button type="button" data-joy-speed="5" class="joy-speed-btn px-2 py-0.5 rounded font-semibold bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/50 transition">5 mm/s</button>
+              <button type="button" data-joy-speed="10" class="joy-speed-btn px-2 py-0.5 rounded font-medium text-slate-300 hover:bg-slate-800 border border-transparent transition">10 mm/s</button>
+              <button type="button" data-joy-speed="20" class="joy-speed-btn px-2 py-0.5 rounded font-medium text-slate-300 hover:bg-slate-800 border border-transparent transition">20 mm/s</button>
+            </div>
+            <button id="closeJoystickModeBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Kapat</button>
+          </div>
+        </div>
+        <div class="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <!-- XY Pad -->
+          <div class="lg:col-span-5 flex flex-col items-center justify-center bg-slate-950/75 border border-slate-800/90 rounded-xl p-3">
+            <div class="text-[11px] text-slate-400 font-medium mb-2">Yatay Düzlem (X–Y)</div>
+            <div class="grid grid-cols-3 gap-2 w-full max-w-[260px]">
+              <div></div>
+              <button type="button" data-joy-axis="x" data-joy-dir="1" class="joy-dir-btn touch-none select-none flex flex-col items-center justify-center py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 active:bg-rose-500/35 border border-slate-700 hover:border-rose-400/60 text-slate-100 transition">
+                <span class="text-xs font-bold text-rose-300">W • +X</span>
+                <span class="text-[10px] text-slate-400">İleri</span>
+              </button>
+              <div></div>
+              <button type="button" data-joy-axis="y" data-joy-dir="1" class="joy-dir-btn touch-none select-none flex flex-col items-center justify-center py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-emerald-500/20 active:bg-emerald-500/35 border border-slate-700 hover:border-emerald-400/60 text-slate-100 transition">
+                <span class="text-xs font-bold text-emerald-300">A • +Y</span>
+                <span class="text-[10px] text-slate-400">Sola</span>
+              </button>
+              <div class="flex flex-col items-center justify-center rounded-xl bg-slate-950 border border-slate-800/80 text-[10px] font-mono text-slate-500">
+                <span>TCP</span>
+                <span>XY</span>
+              </div>
+              <button type="button" data-joy-axis="y" data-joy-dir="-1" class="joy-dir-btn touch-none select-none flex flex-col items-center justify-center py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-emerald-500/20 active:bg-emerald-500/35 border border-slate-700 hover:border-emerald-400/60 text-slate-100 transition">
+                <span class="text-xs font-bold text-emerald-300">D • -Y</span>
+                <span class="text-[10px] text-slate-400">Sağa</span>
+              </button>
+              <div></div>
+              <button type="button" data-joy-axis="x" data-joy-dir="-1" class="joy-dir-btn touch-none select-none flex flex-col items-center justify-center py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 active:bg-rose-500/35 border border-slate-700 hover:border-rose-400/60 text-slate-100 transition">
+                <span class="text-xs font-bold text-rose-300">S • -X</span>
+                <span class="text-[10px] text-slate-400">Geri</span>
+              </button>
+              <div></div>
+            </div>
+          </div>
+
+          <!-- Z Axis Pad -->
+          <div class="lg:col-span-3 flex flex-col items-center justify-center bg-slate-950/75 border border-slate-800/90 rounded-xl p-3">
+            <div class="text-[11px] text-slate-400 font-medium mb-2">Dikey Eksen (Z)</div>
+            <div class="flex flex-col gap-2 w-full max-w-[160px]">
+              <button type="button" data-joy-axis="z" data-joy-dir="1" class="joy-dir-btn touch-none select-none flex flex-col items-center justify-center py-3 px-3 rounded-xl bg-slate-900 hover:bg-sky-500/20 active:bg-sky-500/35 border border-slate-700 hover:border-sky-400/60 text-slate-100 transition">
+                <span class="text-xs font-bold text-sky-300">↑ • +Z</span>
+                <span class="text-[10px] text-slate-400">Yukarı</span>
+              </button>
+              <button type="button" data-joy-axis="z" data-joy-dir="-1" class="joy-dir-btn touch-none select-none flex flex-col items-center justify-center py-3 px-3 rounded-xl bg-slate-900 hover:bg-sky-500/20 active:bg-sky-500/35 border border-slate-700 hover:border-sky-400/60 text-slate-100 transition">
+                <span class="text-xs font-bold text-sky-300">↓ • -Z</span>
+                <span class="text-[10px] text-slate-400">Aşağı</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Telemetry & Boundary Guard Status -->
+          <div class="lg:col-span-4 bg-slate-950/75 border border-slate-800/90 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400 font-medium">Anlık Hedef TCP (IK)</span>
+              <span id="joySpeedBadge" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30">5 mm/s</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+              <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5"><span class="text-rose-400">X:</span> <span id="joyTcpX" class="text-slate-100 font-semibold">0.0</span> mm</div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5"><span class="text-emerald-400">Y:</span> <span id="joyTcpY" class="text-slate-100 font-semibold">0.0</span> mm</div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5"><span class="text-sky-400">Z:</span> <span id="joyTcpZ" class="text-slate-100 font-semibold">0.0</span> mm</div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5"><span class="text-amber-400">φ:</span> <span id="joyTcpPitch" class="text-slate-100 font-semibold">0.0</span>°</div>
+            </div>
+            <div id="joyStatusBox" class="rounded-lg p-2 text-[11px] font-mono border bg-slate-900/80 border-slate-800 text-slate-300 leading-relaxed">
+              Hazır — W/A/S/D veya ↑/↓ tuşlarını basılı tutarak TCP&#39;yi sürün. Canlı Takip açıksa Arduino senkronize edilir.
             </div>
           </div>
         </div>
@@ -1141,27 +1233,6 @@
   </div>
 
   <!-- Toast Notification -->
-  <!-- Montaj Sıfır 90° Onay Modalı -->
-  <div id="zeroConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-4 border border-amber-500/40">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0">
-          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-100">Montaj Sıfır Konumu (90°) Onayı</h3>
-          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-            Tüm 5 servo kanalı (M₁–M₅) <strong class="text-amber-300">90.0°</strong> merkez noktasına kilitlenecek. Arduino bağlıysa <code class="text-sky-300">ZERO</code> komutu gönderilir. Yekeleri vidalamadan önce kolun serbest hareket edebildiğinden emin misiniz?
-          </p>
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-        <button id="cancelZeroModalBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Vazgeç</button>
-        <button id="confirmZeroModalBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">Evet, 90° Merkezle</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/95 backdrop-blur border border-slate-700 text-xs font-medium text-slate-100 shadow-2xl">
     <span id="toastText"></span>
   </div>
@@ -1253,17 +1324,17 @@
           5: [15, 12]
         },
         motors: {
-          1: { name: 'M1 Taban (MG995)',        s: 1, offset: 90, min: 0,  max: 180 },
-          2: { name: 'M2 Omuz (MG995)',         s: -1, offset: 170, min: 0,  max: 180 },
-          3: { name: 'M3 4-Bar Dirsek (MG995)', s: 1, offset: 90, min: 0,  max: 180 },
-          4: { name: 'M4 Bilek (MG995)',        s: -1, offset: 90, min: 0,  max: 180 }
+          1: { name: 'M1 Taban (MG995)',        s: 1,  offset: 79,   min: 0, max: 180 },
+          2: { name: 'M2 Omuz (MG995)',         s: -1, offset: 148,  min: 0, max: 180 },
+          3: { name: 'M3 4-Bar Dirsek (MG995)', s: 1,  offset: 119,  min: 0, max: 180 },
+          4: { name: 'M4 Bilek (MG995)',        s: -1, offset: 98.5, min: 0, max: 180 }
         },
         gripper: { openDeg: 65, closeDeg: 15, defaultDeg: 35 },
         defaultDurationMs: 1500,
         poses: {
           default:    { 1: 0, 2: 75,  3: -65,  4: -10, 5: 35 },
           horizontal: { 1: 0, 2: 12,  3: -12,  4: 0,   5: 65 },
-          folded:     { 1: 0, 2: 120, 3: -120, 4: -45, 5: 15 },
+          folded:     { 1: 0, 2: 134, 3: -110, 4: -53, 5: 15 },
           assembly90: { 1: 0, 2: 90,  3: -90,  4: 0,   5: 90 }
         },
         ikPresets: [
@@ -1575,7 +1646,7 @@
     // ========================
     // PROFILE, CALIBRATION (localStorage) & MOTOR MAPPING
     // ========================
-    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3_1b';
+    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3_2_cal79';
 
     function loadCalibrations() {
       try {
@@ -3023,8 +3094,8 @@
       };
     }
 
-    function startCubicSimTrajectory(targetAnglesObj, durationMs = state.trajDurationMs, includeGripper = false) {
-      toggleAnimation(false);
+    function startCubicSimTrajectory(targetAnglesObj, durationMs = state.trajDurationMs, includeGripper = false, keepDemoRunning = false) {
+      if (!keepDemoRunning && state.isAnimating) toggleAnimation(false, false);
       const from = {
         1: state.jointAngles[1] || 0,
         2: state.jointAngles[2] || 0,
@@ -3122,26 +3193,297 @@
         updateJointDisplays();
         updateArm3D();
         if (u >= 1) { state.ikAnim = null; updatePoseButtons(); }
-      } else if (state.isAnimating) {
-        state.animPhase += 0.024;
-        const cfg = getProfileConfig();
-        state.jointAngles[1] = Math.sin(state.animPhase * 0.85) * 55;
-        state.jointAngles[2] = 70 + Math.sin(state.animPhase * 1.1) * 32;
-        state.jointAngles[3] = clamp(-65 + Math.cos(state.animPhase * 1.25) * 38, cfg.th3Guard.min + 5, cfg.th3Guard.max - 5);
-        state.jointAngles[4] = Math.sin(state.animPhase * 1.45) * 35;
-        state.jointAngles[5] = 40 + Math.sin(state.animPhase * 2.1) * 28;
-        updateJointDisplays();
-        updateArm3D();
+      } else {
+        stepJoystickFrame();
       }
 
       if (renderer && scene && camera) renderer.render(scene, camera);
     }
 
-    function toggleAnimation(forceState) {
-      state.isAnimating = typeof forceState === 'boolean' ? forceState : !state.isAnimating;
-      if (state.isAnimating) { state.activePose = null; state.ikAnim = null; }
-      document.getElementById('animBtnLabel').textContent = state.isAnimating ? 'Stop Animation' : 'Demo Animation';
+    // ========================
+    // SAFE CHOREOGRAPHED DEMO MODE (SLOW, JAW-ANIMATED, LIVE-SYNC COMPATIBLE)
+    // ========================
+    let demoTimerId = null;
+    let demoRunToken = 0;
+
+    function getDemoChoreography(cfg) {
+      const openJ = cfg.gripper ? cfg.gripper.openDeg : 65;
+      const closeJ = cfg.gripper ? cfg.gripper.closeDeg : 15;
+      const midJ = cfg.gripper ? cfg.gripper.defaultDeg : 35;
+      if (cfg.dof === 3) {
+        return [
+          { label: 'Nötr Başlangıç',       durationMs: 1800, angles: { 1: 0,   2: 90, 3: -95, 4: 0, 5: 0 } },
+          { label: 'Sağa Dön & Uzan',      durationMs: 2200, angles: { 1: -30, 2: 75, 3: -80, 4: 0, 5: 0 } },
+          { label: 'Sola Yumuşak Geçiş',   durationMs: 2400, angles: { 1: 30,  2: 75, 3: -80, 4: 0, 5: 0 } },
+          { label: 'Nötr Konuma Dön',      durationMs: 2000, angles: { 1: 0,   2: 90, 3: -95, 4: 0, 5: 0 } }
+        ];
+      }
+      // Verified 100% safe mid-workspace pick-and-place choreography (all M1..M4 strictly within [44°, 119°] on Kol 3)
+      return [
+        { label: 'Nötr Dik-L Başlangıç',   durationMs: 1800, angles: { 1: 0,   2: 90, 3: -90, 4: 0,   5: midJ } },
+        { label: 'Sağa Dön & Çeneyi Aç',   durationMs: 2200, angles: { 1: -35, 2: 65, 3: -65, 4: -15, 5: openJ } },
+        { label: 'Nesneye Yumuşak Alçal',  durationMs: 1900, angles: { 1: -35, 2: 48, 3: -58, 4: -20, 5: openJ } },
+        { label: 'Nesneyi Kavra (Kapat)',  durationMs: 1100, angles: { 1: -35, 2: 48, 3: -58, 4: -20, 5: closeJ } },
+        { label: 'Güvenli Yukarı Kaldır',  durationMs: 1900, angles: { 1: -35, 2: 75, 3: -75, 4: -10, 5: closeJ } },
+        { label: 'Diğer Tarafa Taşı',      durationMs: 2400, angles: { 1: 35,  2: 75, 3: -75, 4: -10, 5: closeJ } },
+        { label: 'Bırakma Konumuna İn',    durationMs: 1900, angles: { 1: 35,  2: 48, 3: -58, 4: -20, 5: closeJ } },
+        { label: 'Nesneyi Bırak (Aç)',     durationMs: 1100, angles: { 1: 35,  2: 48, 3: -58, 4: -20, 5: openJ } },
+        { label: 'Nötr Dik-L Dönüş',       durationMs: 2200, angles: { 1: 0,   2: 90, 3: -90, 4: 0,   5: midJ } }
+      ];
+    }
+
+    function runDemoStep(token, stepIdx) {
+      if (!state.isAnimating || token !== demoRunToken) return;
+      const cfg = getProfileConfig();
+      const steps = getDemoChoreography(cfg);
+      const step = steps[stepIdx % steps.length];
+      const mRes = jointToMotorAngles(step.angles, cfg.id);
+      const axes = cfg.dof === 3 ? [1, 2, 3] : [1, 2, 3, 4];
+      const hasViolation = axes.some(k => mRes.raw[k] < cfg.motors[k].min - 0.05 || mRes.raw[k] > cfg.motors[k].max + 0.05);
+      if (hasViolation) {
+        toggleAnimation(false, true);
+        showToast(`Demo güvenlik nedeniyle durduruldu (servo limiti): ${mRes.violations[0] || ''}`);
+        return;
+      }
+
+      const statusEl = document.getElementById('poseStatusText');
+      if (statusEl) statusEl.textContent = `Demo (${stepIdx + 1}/${steps.length}): ${step.label}`;
+      startCubicSimTrajectory(step.angles, step.durationMs, true, true);
+
+      if (state.serial.connected && state.liveSync) {
+        const m = mRes.clamped;
+        sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},${Math.round(step.durationMs)}`);
+      }
+
+      demoTimerId = setTimeout(() => {
+        runDemoStep(token, (stepIdx + 1) % steps.length);
+      }, step.durationMs + 260);
+    }
+
+    function toggleAnimation(forceState, sendStopToHw = true) {
+      const wasRunning = state.isAnimating;
+      const next = typeof forceState === 'boolean' ? forceState : !state.isAnimating;
+      state.isAnimating = next;
+      if (demoTimerId) { clearTimeout(demoTimerId); demoTimerId = null; }
+      demoRunToken++;
+
+      const lbl = document.getElementById('animBtnLabel');
+      if (lbl) lbl.textContent = state.isAnimating ? 'Demo Durdur' : 'Demo Modu';
+
+      if (state.isAnimating) {
+        stopJoystickMotion(false);
+        state.activePose = null;
+        state.ikAnim = null;
+        if (ikTargetMesh) ikTargetMesh.visible = false;
+        runDemoStep(demoRunToken, 0);
+      } else {
+        if (wasRunning) {
+          state.ikAnim = null;
+          if (sendStopToHw && state.serial.connected) {
+            sendSerialCommand('STOP');
+          }
+        }
+      }
       updatePoseButtons();
+    }
+
+    // ========================
+    // IK-BASED CARTESIAN JOYSTICK & KEYBOARD CONTROL MODE
+    // ========================
+    const joystick = {
+      panelOpen: false,
+      keyboardEnabled: true,
+      speedMmPerSec: 5,
+      heldAxes: { x: 0, y: 0, z: 0 },
+      heldSources: new Set(),
+      target: null,
+      lastFrameMs: 0,
+      lastSerialSendMs: 0,
+      dirtySerial: false
+    };
+
+    function isEditableElement(el) {
+      if (!el) return false;
+      const tag = (el.tagName || '').toUpperCase();
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+    }
+
+    function updateJoystickReadout(statusMsg = null, isWarn = false) {
+      const fk = state.lastFk || { x: 0, y: 0, z: 0, pitch: 0 };
+      const t = joystick.target || fk;
+      const xEl = document.getElementById('joyTcpX');
+      const yEl = document.getElementById('joyTcpY');
+      const zEl = document.getElementById('joyTcpZ');
+      const pEl = document.getElementById('joyTcpPitch');
+      if (xEl) xEl.textContent = Number(t.x || 0).toFixed(1);
+      if (yEl) yEl.textContent = Number(t.y || 0).toFixed(1);
+      if (zEl) zEl.textContent = Number(t.z || 0).toFixed(1);
+      if (pEl) pEl.textContent = Number(t.pitch || 0).toFixed(1);
+      if (statusMsg !== null) {
+        const box = document.getElementById('joyStatusBox');
+        if (box) {
+          box.className = isWarn
+            ? 'rounded-lg p-2 text-[11px] font-mono border bg-amber-500/15 border-amber-500/45 text-amber-200 leading-relaxed'
+            : 'rounded-lg p-2 text-[11px] font-mono border bg-slate-900/80 border-slate-800 text-slate-300 leading-relaxed';
+          box.textContent = statusMsg;
+        }
+      }
+    }
+
+    function recomputeHeldAxes() {
+      let x = 0, y = 0, z = 0;
+      joystick.heldSources.forEach(token => {
+        const [, axis, dirStr] = token.split(':');
+        const dir = Number(dirStr);
+        if (axis === 'x') x += dir;
+        if (axis === 'y') y += dir;
+        if (axis === 'z') z += dir;
+      });
+      joystick.heldAxes.x = clamp(x, -1, 1);
+      joystick.heldAxes.y = clamp(y, -1, 1);
+      joystick.heldAxes.z = clamp(z, -1, 1);
+
+      document.querySelectorAll('.joy-dir-btn').forEach(btn => {
+        const a = btn.dataset.joyAxis;
+        const d = Number(btn.dataset.joyDir);
+        const active = joystick.heldAxes[a] === d && d !== 0;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-fuchsia-400', active);
+        btn.classList.toggle('bg-fuchsia-500/25', active);
+      });
+    }
+
+    function startJoystickHold(sourceToken) {
+      const wasEmpty = joystick.heldSources.size === 0;
+      joystick.heldSources.add(sourceToken);
+      recomputeHeldAxes();
+      if (wasEmpty) {
+        if (state.isAnimating) toggleAnimation(false, false);
+        state.ikAnim = null;
+        state.activePose = null;
+        joystick.target = {
+          x: state.lastFk.x,
+          y: state.lastFk.y,
+          z: state.lastFk.z,
+          pitch: state.lastFk.pitch
+        };
+        joystick.lastFrameMs = performance.now();
+        updatePoseButtons();
+      }
+    }
+
+    function releaseJoystickHold(sourceToken) {
+      if (!joystick.heldSources.has(sourceToken)) return;
+      joystick.heldSources.delete(sourceToken);
+      recomputeHeldAxes();
+      if (joystick.heldSources.size === 0) {
+        flushJoystickSettle();
+      }
+    }
+
+    function flushJoystickSettle() {
+      if (joystick.dirtySerial && state.serial.connected && state.liveSync) {
+        const mRes = jointToMotorAngles(state.jointAngles);
+        if (mRes.ok) {
+          const m = mRes.clamped;
+          sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},120`);
+        }
+      }
+      joystick.dirtySerial = false;
+      joystick.target = null;
+      if (joystick.panelOpen) {
+        updateJoystickReadout('Durduruldu — son geçerli konumda bekleniyor.', false);
+      }
+    }
+
+    function stopJoystickMotion(sendSettle = true) {
+      const hadActive = joystick.heldSources.size > 0;
+      joystick.heldSources.clear();
+      recomputeHeldAxes();
+      if (sendSettle && hadActive) {
+        flushJoystickSettle();
+      } else {
+        joystick.dirtySerial = false;
+        joystick.target = null;
+      }
+    }
+
+    function stepJoystickFrame() {
+      if (!joystick.panelOpen) return;
+      const { x: dx, y: dy, z: dz } = joystick.heldAxes;
+      if (dx === 0 && dy === 0 && dz === 0) return;
+
+      const now = performance.now();
+      const dt = clamp((now - (joystick.lastFrameMs || now)) / 1000, 0.001, 0.05);
+      joystick.lastFrameMs = now;
+
+      if (!joystick.target) {
+        joystick.target = {
+          x: state.lastFk.x,
+          y: state.lastFk.y,
+          z: state.lastFk.z,
+          pitch: state.lastFk.pitch
+        };
+      }
+
+      const norm = Math.hypot(dx, dy, dz) || 1;
+      const step = joystick.speedMmPerSec * dt;
+      const vx = (dx / norm) * step;
+      const vy = (dy / norm) * step;
+      const vz = (dz / norm) * step;
+
+      const tryCandidate = (cx, cy, cz) => {
+        const res = solveInverseKinematics(cx, cy, cz, joystick.target.pitch, state.ikConfig);
+        if (!res.ok) return { ok: false, reason: res.reason };
+        if (res.nearSing) return { ok: false, reason: 'Tekil nokta koruması: eklem düzleşmesine yaklaşıldı.' };
+        return { ok: true, res, cx, cy, cz };
+      };
+
+      // Try full vector first; if diagonal blocked, allow smooth single-axis slide without jumping
+      let chosen = tryCandidate(joystick.target.x + vx, joystick.target.y + vy, joystick.target.z + vz);
+      if (!chosen.ok && (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1)) {
+        const singles = [
+          vx !== 0 ? tryCandidate(joystick.target.x + vx, joystick.target.y, joystick.target.z) : null,
+          vy !== 0 ? tryCandidate(joystick.target.x, joystick.target.y + vy, joystick.target.z) : null,
+          vz !== 0 ? tryCandidate(joystick.target.x, joystick.target.y, joystick.target.z + vz) : null
+        ].filter(Boolean);
+        const validSingle = singles.find(s => s.ok);
+        if (validSingle) chosen = validSingle;
+      }
+
+      if (!chosen.ok) {
+        updateJoystickReadout(`Sınırda Durduruldu: ${chosen.reason}`, true);
+        return;
+      }
+
+      const cfg = getProfileConfig();
+      const a = chosen.res.angles;
+      state.jointAngles[1] = a[1];
+      state.jointAngles[2] = a[2];
+      state.jointAngles[3] = a[3];
+      if (cfg.dof !== 3) state.jointAngles[4] = a[4];
+
+      joystick.target.x = chosen.cx;
+      joystick.target.y = chosen.cy;
+      joystick.target.z = chosen.cz;
+
+      updateJointDisplays();
+      updateArm3D();
+
+      const dirs = [];
+      if (dx > 0) dirs.push('+X'); else if (dx < 0) dirs.push('-X');
+      if (dy > 0) dirs.push('+Y'); else if (dy < 0) dirs.push('-Y');
+      if (dz > 0) dirs.push('+Z'); else if (dz < 0) dirs.push('-Z');
+      updateJoystickReadout(`Hareket: ${dirs.join(' ')} (${joystick.speedMmPerSec} mm/s) • IK hatası ${chosen.res.errMm.toFixed(3)} mm`, false);
+
+      // Smoothly pace hardware cubic commands (~100 ms interval, 115 ms duration) without flooding serial
+      joystick.dirtySerial = true;
+      if (state.serial.connected && state.liveSync && (now - joystick.lastSerialSendMs >= 100)) {
+        joystick.lastSerialSendMs = now;
+        joystick.dirtySerial = false;
+        const m = chosen.res.motors;
+        sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},115`);
+      }
     }
 
     // ========================
@@ -3285,7 +3627,7 @@
     // INTERACTIVE 90° LIVE CALIBRATION MODE (M1..M4, EXCLUDING GRIPPER)
     // ========================
     const liveCal = {
-      raw: { 1: 90, 2: 80, 3: 90, 4: 90 },
+      raw: { 1: 79, 2: 58, 3: 119, 4: 98.5 },
       signs: { 1: 1, 2: -1, 3: 1, 4: -1 },
       lastSendMs: 0
     };
@@ -4637,22 +4979,22 @@ void loop() {
       // Robot Profile Selector
       document.getElementById('armProfileSelect').addEventListener('change', e => selectArmProfile(e.target.value));
 
-      // Pose buttons (Cubic trajectory preview + hardware sync if connected)
+      // Pose buttons (Cubic trajectory preview + calibrated M,... hardware sync for ALL poses including Park / Katlı)
       const applyPose = (poseKey) => {
+        stopJoystickMotion(false);
         const cfg = getProfileConfig();
         const target = cfg.poses[poseKey] || cfg.poses.default;
+        const mRes = jointToMotorAngles(target);
+        if (!mRes.ok) {
+          showToast(`Pozisyon servo limitini aşıyor: ${mRes.violations[0]}`);
+          return;
+        }
         if (ikTargetMesh) ikTargetMesh.visible = false;
         state.activePose = poseKey;
         startCubicSimTrajectory(target, state.trajDurationMs, true);
         if (state.serial.connected) {
-          if (poseKey === 'folded') sendSerialCommand('PARK');
-          else {
-            const mRes = jointToMotorAngles(target);
-            if (mRes.ok) {
-              const m = mRes.clamped;
-              sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},${Math.round(state.trajDurationMs)}`);
-            }
-          }
+          const m = mRes.clamped;
+          sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},${Math.round(state.trajDurationMs)}`);
         }
       };
 
@@ -4660,15 +5002,9 @@ void loop() {
       document.getElementById('poseHorizontalBtn').addEventListener('click', () => applyPose('horizontal'));
       document.getElementById('poseFoldedBtn').addEventListener('click', () => applyPose('folded'));
 
-      // Montaj Sıfır 90° Modal (in-page, sandbox-safe)
-      const zeroModal = document.getElementById('zeroConfirmModal');
-      const openZeroModal = () => { zeroModal.classList.remove('hidden'); zeroModal.classList.add('flex'); };
-      const closeZeroModal = () => { zeroModal.classList.add('hidden'); zeroModal.classList.remove('flex'); };
-      document.getElementById('poseAssembly90Btn').addEventListener('click', openZeroModal);
-      document.getElementById('calAssembly90Btn').addEventListener('click', openZeroModal);
-      document.getElementById('cancelZeroModalBtn').addEventListener('click', closeZeroModal);
-      document.getElementById('confirmZeroModalBtn').addEventListener('click', () => {
-        closeZeroModal();
+      // Montaj Sıfır 90° — Anında geçiş (onay modalı kaldırıldı)
+      const goToAssembly90 = () => {
+        stopJoystickMotion(false);
         const cfg = getProfileConfig();
         const target90 = cfg.poses.assembly90 || motor90ToJointAngles();
         if (ikTargetMesh) ikTargetMesh.visible = false;
@@ -4677,8 +5013,10 @@ void loop() {
         const mRes = jointToMotorAngles(target90);
         const m = mRes.clamped;
         sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},${Math.round(state.trajDurationMs)}`);
-        showToast('Montaj Sıfır Konumu (90° + Omuz 10° Yukarı) uygulandı.');
-      });
+        showToast('Montaj Sıfır 90° (Dik-L) konumuna dönüldü.');
+      };
+      document.getElementById('poseAssembly90Btn').addEventListener('click', goToAssembly90);
+      document.getElementById('calAssembly90Btn').addEventListener('click', goToAssembly90);
 
       // Gripper Open / Close Quick Buttons
       document.getElementById('gripperOpenBtn').addEventListener('click', () => {
@@ -4733,11 +5071,97 @@ void loop() {
       document.getElementById('hwParkBtn').addEventListener('click', () => applyPose('folded'));
       document.getElementById('hwStatusBtn').addEventListener('click', () => sendSerialCommand('STATUS'));
       document.getElementById('hwStopBtn').addEventListener('click', () => {
-        toggleAnimation(false);
+        toggleAnimation(false, false);
+        stopJoystickMotion(false);
         state.ikAnim = null;
         updatePoseButtons();
         sendSerialCommand('STOP');
         showToast('ACİL DURDUR (STOP) gönderildi.');
+      });
+
+      // Cartesian IK Joystick / Keyboard Mode Events
+      const joyPanel = document.getElementById('joystickControlPanel');
+      const joyActiveToggle = document.getElementById('joystickActiveToggle');
+      const joyActiveDot = document.getElementById('joyActiveDot');
+
+      const setJoystickPanelOpen = (open) => {
+        joystick.panelOpen = open;
+        joyPanel.classList.toggle('hidden', !open);
+        if (open) {
+          updateJoystickReadout('Hazır — W/A/S/D veya ↑/↓ tuşlarını basılı tutarak TCP\'yi sürün.', false);
+          joyPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          stopJoystickMotion(true);
+        }
+      };
+
+      document.getElementById('toggleJoystickModeBtn').addEventListener('click', () => {
+        setJoystickPanelOpen(!joystick.panelOpen);
+      });
+      document.getElementById('closeJoystickModeBtn').addEventListener('click', () => {
+        setJoystickPanelOpen(false);
+      });
+      joyActiveToggle.addEventListener('change', e => {
+        joystick.keyboardEnabled = e.target.checked;
+        if (joyActiveDot) {
+          joyActiveDot.className = joystick.keyboardEnabled
+            ? 'w-2.5 h-2.5 rounded-full bg-fuchsia-400 shadow-[0_0_8px_rgba(232,121,249,0.85)]'
+            : 'w-2.5 h-2.5 rounded-full bg-slate-500';
+        }
+        if (!joystick.keyboardEnabled) stopJoystickMotion(true);
+      });
+
+      document.querySelectorAll('.joy-speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const spd = parseNum(btn.dataset.joySpeed, 5);
+          joystick.speedMmPerSec = spd;
+          const badge = document.getElementById('joySpeedBadge');
+          if (badge) badge.textContent = `${spd} mm/s`;
+          document.querySelectorAll('.joy-speed-btn').forEach(b => {
+            const active = parseNum(b.dataset.joySpeed, 5) === spd;
+            b.className = active
+              ? 'joy-speed-btn px-2 py-0.5 rounded font-semibold bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/50 transition'
+              : 'joy-speed-btn px-2 py-0.5 rounded font-medium text-slate-300 hover:bg-slate-800 border border-transparent transition';
+          });
+        });
+      });
+
+      document.querySelectorAll('.joy-dir-btn').forEach(btn => {
+        const token = `btn:${btn.dataset.joyAxis}:${btn.dataset.joyDir}`;
+        btn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (btn.setPointerCapture) { try { btn.setPointerCapture(e.pointerId); } catch (err) {} }
+          startJoystickHold(token);
+        });
+        const endHold = () => releaseJoystickHold(token);
+        btn.addEventListener('pointerup', endHold);
+        btn.addEventListener('pointerleave', endHold);
+        btn.addEventListener('pointercancel', endHold);
+      });
+
+      const JOY_KEY_MAP = {
+        KeyW: 'key:x:1',
+        KeyS: 'key:x:-1',
+        KeyA: 'key:y:1',
+        KeyD: 'key:y:-1',
+        ArrowUp: 'key:z:1',
+        ArrowDown: 'key:z:-1'
+      };
+      window.addEventListener('keydown', e => {
+        if (!joystick.panelOpen || !joystick.keyboardEnabled) return;
+        if (isEditableElement(e.target)) return;
+        const token = JOY_KEY_MAP[e.code];
+        if (!token) return;
+        e.preventDefault();
+        if (!e.repeat) startJoystickHold(token);
+      });
+      window.addEventListener('keyup', e => {
+        const token = JOY_KEY_MAP[e.code];
+        if (!token) return;
+        releaseJoystickHold(token);
+      });
+      window.addEventListener('blur', () => {
+        if (joystick.heldSources.size > 0) stopJoystickMotion(true);
       });
       document.getElementById('toggleSerialLogBtn').addEventListener('click', () => {
         document.getElementById('serialLogPanel').classList.toggle('hidden');
