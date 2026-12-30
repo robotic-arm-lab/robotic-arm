@@ -1476,7 +1476,7 @@
         },
         motors: {
           1: { name: 'M1 Taban (J1)',  s: 1, offset: 90,   min: 0, max: 180 },
-          2: { name: 'M2 Omuz (J2)',   s: 1, offset: -31,  min: 0, max: 180 },
+          2: { name: 'M2 Omuz (J2)',   s: -1, offset: 149, min: 0, max: 180 },
           3: { name: 'M3 Dirsek (J3)', s: 1, offset: 98.5, min: 0, max: 180 },
           4: { name: 'M4 (Kullanılmıyor)', s: 1, offset: 90, min: 0, max: 180 }
         },
@@ -1646,7 +1646,7 @@
     // ========================
     // PROFILE, CALIBRATION (localStorage) & MOTOR MAPPING
     // ========================
-    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3_4_bb_dikl';
+    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3_5_bb_j2inv';
 
     function loadCalibrations() {
       try {
@@ -2112,7 +2112,7 @@
         updatePoseButtons();
         updateJointDisplays();
         updateArm3D();
-        maybeLiveSyncHardware();
+        maybeLiveSyncHardware(id);
       };
 
       container.querySelectorAll('.joint-slider').forEach(slider => {
@@ -3444,10 +3444,17 @@
       const vy = (dy / norm) * step;
       const vz = (dz / norm) * step;
 
+      const cfgNow = getProfileConfig();
+      const checkAxes = cfgNow.dof === 3 ? [1, 2, 3] : [1, 2, 3, 4];
       const curSin3 = Math.abs(Math.sin(THREE.MathUtils.degToRad(state.jointAngles[3] || 0)));
       const tryCandidate = (cx, cy, cz) => {
         const res = solveInverseKinematics(cx, cy, cz, joystick.target.pitch, state.ikConfig);
         if (!res.ok) return { ok: false, reason: res.reason };
+        // Ani eklem sıçraması koruması: tek karede 8° üstü sıçramayı kesinlikle engelle
+        const maxJump = Math.max(...checkAxes.map(k => Math.abs((res.angles[k] || 0) - (state.jointAngles[k] || 0))));
+        if (maxJump > 8.0) {
+          return { ok: false, reason: `Ani eklem sıçraması engellendi (${maxJump.toFixed(1)}°).` };
+        }
         const newSin3 = res.sin3 !== undefined ? res.sin3 : Math.abs(Math.sin(THREE.MathUtils.degToRad(res.angles[3] || 0)));
         // Tekil noktadan uzaklaşan harekete izin ver; sadece kilide doğru zorlanırsa durdur
         if (res.nearSing && newSin3 < curSin3 - 1e-4) {
@@ -3493,13 +3500,13 @@
       if (dz > 0) dirs.push('+Z'); else if (dz < 0) dirs.push('-Z');
       updateJoystickReadout(`Hareket: ${dirs.join(' ')} (${joystick.speedMmPerSec} mm/s) • IK hatası ${chosen.res.errMm.toFixed(3)} mm`, false);
 
-      // Smoothly pace hardware cubic commands (~100 ms interval, 115 ms duration) without flooding serial
+      // Smoothly pace hardware cubic commands (~140 ms interval, 155 ms duration) without flooding serial
       joystick.dirtySerial = true;
-      if (state.serial.connected && state.liveSync && (now - joystick.lastSerialSendMs >= 100)) {
+      if (state.serial.connected && state.liveSync && (now - joystick.lastSerialSendMs >= 140)) {
         joystick.lastSerialSendMs = now;
         joystick.dirtySerial = false;
         const m = chosen.res.motors;
-        sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},115`);
+        sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},155`);
       }
     }
 
@@ -3601,17 +3608,24 @@
       }
     }
 
-    async function sendSerialCommand(cmd) {
+    let serialWriteQueue = Promise.resolve();
+    let liveSyncTrailingTimer = null;
+
+    function sendSerialCommand(cmd) {
       appendSerialLog('TX', cmd);
-      if (!state.serial.connected || !state.serial.writer) return false;
-      try {
-        const data = new TextEncoder().encode(cmd + '\n');
-        await state.serial.writer.write(data);
-        return true;
-      } catch (err) {
-        appendSerialLog('ERR', `Gönderim hatası: ${err.message || err}`);
-        return false;
-      }
+      if (!state.serial.connected || !state.serial.writer) return Promise.resolve(false);
+      const data = new TextEncoder().encode(cmd + '\n');
+      serialWriteQueue = serialWriteQueue.then(async () => {
+        if (!state.serial.connected || !state.serial.writer) return false;
+        try {
+          await state.serial.writer.write(data);
+          return true;
+        } catch (err) {
+          appendSerialLog('ERR', `Gönderim hatası: ${err.message || err}`);
+          return false;
+        }
+      });
+      return serialWriteQueue;
     }
 
     function sendCurrentCubicToArduino() {
@@ -3629,15 +3643,35 @@
       }
     }
 
-    function maybeLiveSyncHardware() {
+    function dispatchLiveSyncNow(changedJointId = null) {
       if (!state.liveSync || !state.serial.connected) return;
-      const now = performance.now();
-      if (now - state.serial.lastLiveSendMs < 90) return;
-      state.serial.lastLiveSendMs = now;
+      const cfg = getProfileConfig();
       const mRes = jointToMotorAngles(state.jointAngles);
       if (!mRes.ok) return;
       const m = mRes.clamped;
-      sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},120`);
+      // Tek eksen sürgüsünde (4-bar omuz M2 hariç) sadece ilgili kanala S,ch,deg gönder -> diğer eksenler kesinlikle etkilenmez
+      const isCoupled4BarShoulder = (cfg.kinematicType === '4bar' && changedJointId === 2);
+      if (changedJointId && changedJointId >= 1 && changedJointId <= 5 && !isCoupled4BarShoulder) {
+        sendSerialCommand(`S,${changedJointId},${m[changedJointId].toFixed(1)}`);
+      } else {
+        sendSerialCommand(`M,${m[1].toFixed(1)},${m[2].toFixed(1)},${m[3].toFixed(1)},${m[4].toFixed(1)},${m[5].toFixed(1)},140`);
+      }
+    }
+
+    function maybeLiveSyncHardware(changedJointId = null) {
+      if (!state.liveSync || !state.serial.connected) return;
+      const now = performance.now();
+      if (liveSyncTrailingTimer) { clearTimeout(liveSyncTrailingTimer); liveSyncTrailingTimer = null; }
+      if (now - state.serial.lastLiveSendMs >= 110) {
+        state.serial.lastLiveSendMs = now;
+        dispatchLiveSyncNow(changedJointId);
+      } else {
+        liveSyncTrailingTimer = setTimeout(() => {
+          liveSyncTrailingTimer = null;
+          state.serial.lastLiveSendMs = performance.now();
+          dispatchLiveSyncNow(changedJointId);
+        }, 115);
+      }
     }
 
     // ========================
