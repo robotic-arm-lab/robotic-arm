@@ -1475,24 +1475,24 @@
           5: [0, 0]
         },
         motors: {
-          1: { name: 'M1 Taban (J1)',  s: 1, offset: 90, min: 0, max: 180 },
-          2: { name: 'M2 Omuz (J2)',   s: 1, offset: 0,  min: 0, max: 180 },
-          3: { name: 'M3 Dirsek (J3)', s: 1, offset: 90, min: 0, max: 180 },
+          1: { name: 'M1 Taban (J1)',  s: 1, offset: 90,   min: 0, max: 180 },
+          2: { name: 'M2 Omuz (J2)',   s: 1, offset: -31,  min: 0, max: 180 },
+          3: { name: 'M3 Dirsek (J3)', s: 1, offset: 98.5, min: 0, max: 180 },
           4: { name: 'M4 (Kullanılmıyor)', s: 1, offset: 90, min: 0, max: 180 }
         },
         gripper: { openDeg: 65, closeDeg: 15, defaultDeg: 0 },
         defaultDurationMs: 1500,
         poses: {
-          default:    { 1: 0, 2: 93.334, 3: -102.458, 4: 0, 5: 0 },
-          horizontal: { 1: 0, 2: 15,     3: -15,      4: 0, 5: 0 },
-          folded:     { 1: 0, 2: 130,    3: -130,     4: 0, 5: 0 },
-          assembly90: { 1: 0, 2: 90,     3: 0,        4: 0, 5: 0 }
+          default:    { 1: 0, 2: 85,  3: -75, 4: 0, 5: 0 },
+          horizontal: { 1: 0, 2: 40,  3: -35, 4: 0, 5: 0 },
+          folded:     { 1: 0, 2: 120, 3: -92, 4: 0, 5: 0 },
+          assembly90: { 1: 0, 2: 90,  3: -90, 4: 0, 5: 0 }
         },
         ikPresets: [
-          { label: 'CAD Referans', x: 139.57, y: -11.55, z: 210.55, p: 0, danger: false },
-          { label: 'Ön Uzanım',    x: 210,    y: -11.55, z: 160,    p: 0, danger: false },
-          { label: 'Yan Nokta',    x: 130,    y: 110,    z: 180,    p: 0, danger: false },
-          { label: 'Sınır Dışı',   x: 340,    y: 0,      z: 220,    p: 0, danger: true  }
+          { label: 'Dik-L Referans', x: 149.2, y: -11.6, z: 234.4, p: 0, danger: false },
+          { label: 'Ön Uzanım',      x: 210.7, y: -11.6, z: 237.0, p: 0, danger: false },
+          { label: 'Yan Nokta',      x: 150.4, y: 91.2,  z: 252.3, p: 0, danger: false },
+          { label: 'Sınır Dışı',     x: 340,   y: 0,     z: 220,   p: 0, danger: true  }
         ]
       }
     };
@@ -1646,7 +1646,7 @@
     // ========================
     // PROFILE, CALIBRATION (localStorage) & MOTOR MAPPING
     // ========================
-    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3_2_cal79';
+    const CAL_STORAGE_KEY = 'robotik_kol_calibrations_v3_4_bb_dikl';
 
     function loadCalibrations() {
       try {
@@ -1748,10 +1748,11 @@
       const raw = { 1: m1Raw, 2: m2Raw, 3: m3Raw, 4: m4Raw, 5: m5Raw };
       const clamped = {};
       const violations = [];
+      const activeAxes = cfg.dof === 3 ? [1, 2, 3] : [1, 2, 3, 4];
       [1, 2, 3, 4].forEach(k => {
         const mn = cfg.motors[k].min, mx = cfg.motors[k].max;
         clamped[k] = clamp(raw[k], mn, mx);
-        if (raw[k] < mn - 0.05 || raw[k] > mx + 0.05) {
+        if (activeAxes.includes(k) && (raw[k] < mn - 0.05 || raw[k] > mx + 0.05)) {
           violations.push(`M${k} (${raw[k].toFixed(1)}° ∉ [${mn}°, ${mx}°])`);
         }
       });
@@ -2957,7 +2958,8 @@
           return { ok: false, outOfWorkspace: true, reason: `Merkez Ölü Bölgesi: R=${rxy.toFixed(1)} mm < |d₃|=${Math.abs(d3).toFixed(2)} mm.` };
         }
         const rp = Math.sqrt(Math.max(0, rxy * rxy - d3 * d3));
-        const th1Deg = rxy < 1e-4
+        const nearBaseSing = rxy < Math.abs(d3) + 2.0;
+        const th1Deg = nearBaseSing
           ? (state.jointAngles[1] || 0)
           : THREE.MathUtils.radToDeg(Math.atan2(targetY, targetX) + Math.atan2(d3, rp));
 
@@ -2971,7 +2973,9 @@
             reason: `Çalışma Uzayı Dışında! (|D|=${Math.abs(D).toFixed(3)} > 1; mesafe ${Math.hypot(rw, zw).toFixed(1)} mm, aralık [${Math.abs(a2 - a3).toFixed(1)}, ${(a2 + a3).toFixed(1)}] mm).`
           };
         }
-        const Dc = clamp(D, -1, 1);
+        // Tekillik sönümleme: dirsek tam kilitlenmeden (|D|>0.9985) ~3.1° güvenli pay bırakılır
+        const singDamped = Math.abs(D) > 0.9985 || nearBaseSing;
+        const Dc = clamp(D, -0.9985, 0.9985);
         const s3Mag = Math.sqrt(Math.max(0, 1 - Dc * Dc));
         const s3 = config === 'down' ? s3Mag : -s3Mag;
         const th3Rad = Math.atan2(s3, Dc);
@@ -3005,7 +3009,9 @@
         }
         return {
           ok: true,
-          nearSing: Math.abs(Math.sin(th3Rad)) < 0.05 || rxy < Math.abs(d3) + 5,
+          nearSing: Math.abs(Math.sin(th3Rad)) < 0.03 || rxy < Math.abs(d3) + 1.5,
+          singDamped,
+          sin3: Math.abs(Math.sin(th3Rad)),
           errMm,
           angles: { 1: th1Deg, 2: th2Deg, 3: th3Deg, 4: 0 },
           motors: mRes.clamped
@@ -3018,7 +3024,8 @@
       const a4 = parseNum(dh[3].a_mm, cfg.dh.a4);
 
       const r = Math.hypot(targetX, targetY);
-      const th1Deg = r < 1e-4
+      const nearBaseSing = r < 2.0;
+      const th1Deg = nearBaseSing
         ? (state.jointAngles[1] || 0)
         : THREE.MathUtils.radToDeg(Math.atan2(targetY, targetX));
 
@@ -3036,7 +3043,9 @@
         };
       }
 
-      const Dclamped = clamp(D, -1, 1);
+      // Tekillik sönümleme: dirsek tam kilitlenmeden ~3.1° güvenli pay bırakılır
+      const singDamped = Math.abs(D) > 0.9985 || nearBaseSing;
+      const Dclamped = clamp(D, -0.9985, 0.9985);
       const s3Mag = Math.sqrt(Math.max(0, 1 - Dclamped * Dclamped));
       // Elbow-Up: s3 = -sqrt(1 - D^2) ; Elbow-Down: s3 = +sqrt(1 - D^2)
       const s3 = config === 'down' ? s3Mag : -s3Mag;
@@ -3072,7 +3081,7 @@
       const motorRes = jointToMotorAngles(candidateAngles);
       motorRes.violations.forEach(v => limitViolations.push(v));
 
-      const nearSing = Math.abs(Math.sin(th3Rad)) < 0.05 || r < 1e-4;
+      const nearSing = Math.abs(Math.sin(th3Rad)) < 0.03 || r < 1.5;
 
       if (limitViolations.length > 0) {
         return {
@@ -3088,6 +3097,8 @@
       return {
         ok: true,
         nearSing,
+        singDamped,
+        sin3: Math.abs(Math.sin(th3Rad)),
         errMm,
         angles: { 1: th1Deg, 2: th2Deg, 3: th3Deg, 4: th4Deg },
         motors: motorRes.clamped
@@ -3212,10 +3223,11 @@
       const midJ = cfg.gripper ? cfg.gripper.defaultDeg : 35;
       if (cfg.dof === 3) {
         return [
-          { label: 'Nötr Başlangıç',       durationMs: 1800, angles: { 1: 0,   2: 90, 3: -95, 4: 0, 5: 0 } },
-          { label: 'Sağa Dön & Uzan',      durationMs: 2200, angles: { 1: -30, 2: 75, 3: -80, 4: 0, 5: 0 } },
-          { label: 'Sola Yumuşak Geçiş',   durationMs: 2400, angles: { 1: 30,  2: 75, 3: -80, 4: 0, 5: 0 } },
-          { label: 'Nötr Konuma Dön',      durationMs: 2000, angles: { 1: 0,   2: 90, 3: -95, 4: 0, 5: 0 } }
+          { label: 'Dik-L Başlangıç',      durationMs: 1800, angles: { 1: 0,   2: 90, 3: -90, 4: 0, 5: 0 } },
+          { label: 'Sağa Dön & Uzan',      durationMs: 2200, angles: { 1: -30, 2: 75, 3: -65, 4: 0, 5: 0 } },
+          { label: 'Sola Yumuşak Geçiş',   durationMs: 2400, angles: { 1: 30,  2: 75, 3: -65, 4: 0, 5: 0 } },
+          { label: 'Öne Yumuşak Uzanım',   durationMs: 2100, angles: { 1: 0,   2: 58, 3: -50, 4: 0, 5: 0 } },
+          { label: 'Dik-L Konuma Dön',     durationMs: 2000, angles: { 1: 0,   2: 90, 3: -90, 4: 0, 5: 0 } }
         ];
       }
       // Verified 100% safe mid-workspace pick-and-place choreography (all M1..M4 strictly within [44°, 119°] on Kol 3)
@@ -3432,10 +3444,15 @@
       const vy = (dy / norm) * step;
       const vz = (dz / norm) * step;
 
+      const curSin3 = Math.abs(Math.sin(THREE.MathUtils.degToRad(state.jointAngles[3] || 0)));
       const tryCandidate = (cx, cy, cz) => {
         const res = solveInverseKinematics(cx, cy, cz, joystick.target.pitch, state.ikConfig);
         if (!res.ok) return { ok: false, reason: res.reason };
-        if (res.nearSing) return { ok: false, reason: 'Tekil nokta koruması: eklem düzleşmesine yaklaşıldı.' };
+        const newSin3 = res.sin3 !== undefined ? res.sin3 : Math.abs(Math.sin(THREE.MathUtils.degToRad(res.angles[3] || 0)));
+        // Tekil noktadan uzaklaşan harekete izin ver; sadece kilide doğru zorlanırsa durdur
+        if (res.nearSing && newSin3 < curSin3 - 1e-4) {
+          return { ok: false, reason: 'Tekil nokta sınırı: eklem düzleşmesine daha fazla yaklaşılmadı.' };
+        }
         return { ok: true, res, cx, cy, cz };
       };
 
